@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="it" data-theme="sakura">
 <head>
@@ -140,7 +139,7 @@
     .tab-content { flex: 1; overflow-y: auto; padding: 14px; display: none; }
     .tab-content.active { display: block; }
 
-    .days-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .days-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
     .days-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; flex: 1; }
     .day-pill {
       padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 600;
@@ -150,6 +149,11 @@
     .day-pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
     [data-theme="neon"] .day-pill.active { color: #050814; }
     .day-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+
+    .reorder-hint {
+      font-size: 11px; color: var(--text-muted); margin-bottom: 10px;
+      display: flex; align-items: center; gap: 5px;
+    }
 
     .day-accordion {
       border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-card);
@@ -189,20 +193,45 @@
 
     .stop-card {
       background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 10px; display: flex; gap: 11px; cursor: pointer; transition: all 0.15s ease; position: relative;
+      padding: 10px; display: flex; gap: 11px; cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+      position: relative; overflow: hidden; user-select: none; -webkit-user-select: none;
     }
     .stop-card:hover { border-color: var(--accent); box-shadow: var(--shadow); }
+    .stop-hold-bar {
+      position: absolute; top: 0; left: 0; height: 3.5px; width: 0%;
+      background: var(--accent); transition: none; pointer-events: none;
+    }
+    .stop-card.holding .stop-hold-bar { width: 100%; transition: width 1.4s linear; }
+    .stop-card.drag-unlocked {
+      border: 2px solid var(--accent); box-shadow: 0 10px 26px var(--accent-soft);
+      opacity: 0.55; transform: scale(0.98); cursor: grabbing;
+    }
+    .stop-card.drop-target-before { box-shadow: 0 -4px 0 0 var(--accent); }
+    .stop-card.drop-target-after { box-shadow: 0 4px 0 0 var(--accent); }
+
+    .drag-ghost {
+      position: fixed; z-index: 3000; pointer-events: none;
+      background: var(--accent); color: #fff; padding: 8px 14px;
+      border-radius: 999px; font-size: 13px; font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+      transform: translate(-50%, -50%);
+      display: flex; align-items: center; gap: 6px;
+    }
+    [data-theme="neon"] .drag-ghost { color: #050814; }
+
     .stop-thumb {
       width: 76px; height: 76px; border-radius: 10px; object-fit: cover; flex-shrink: 0;
       background: var(--bg-subtle); display: flex; align-items: center; justify-content: center;
       font-size: 26px; overflow: hidden;
     }
-    .stop-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .stop-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
     .stop-body { flex: 1; min-width: 0; }
     .stop-top { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
     .stop-badge {
       width: 21px; height: 21px; border-radius: 50%; color: #fff; font-size: 11px;
       font-weight: 700; display: grid; place-items: center; flex-shrink: 0;
+      border: 1.5px solid #000000;
     }
     .stop-title { font-weight: 700; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .stop-sub { font-size: 11px; color: var(--accent); font-weight: 600; margin-bottom: 4px; display: flex; gap: 8px; }
@@ -225,7 +254,7 @@
       display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
       background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 10px; padding: 5px 9px;
     }
-    .leg-color-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+    .leg-color-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; border: 1.5px solid #000000; }
     .leg-select {
       background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border);
       border-radius: 7px; padding: 3px 7px; font-size: 11.5px; font-weight: 600; font-family: inherit; cursor: pointer;
@@ -235,14 +264,28 @@
     .station-box {
       background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px;
       padding: 7px 10px; font-size: 11.5px; line-height: 1.45;
-      display: flex; flex-direction: column; gap: 3px;
+      display: flex; flex-direction: column; gap: 4px;
     }
     .station-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .station-name { font-weight: 700; color: var(--text-main); }
     .station-walk { font-size: 10.5px; color: var(--text-muted); white-space: nowrap; }
+    .station-via {
+      font-size: 10.5px; color: var(--text-muted);
+      background: var(--bg-subtle); padding: 3px 6px; border-radius: 6px;
+    }
+    .station-transfer-badge {
+      font-size: 11px; font-weight: 700; color: #92400e;
+      background: #fef3c7; border: 1px solid #f59e0b;
+      padding: 4px 7px; border-radius: 7px;
+    }
+    .station-direct-badge {
+      font-size: 10.5px; font-weight: 700; color: #065f46;
+      background: #d1fae5; border: 1px solid #10b981;
+      padding: 3px 7px; border-radius: 7px;
+    }
     .station-net {
       font-size: 10.5px; color: var(--accent); font-weight: 600;
-      display: flex; align-items: center; justify-content: space-between; margin-top: 2px;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; margin-top: 2px;
     }
 
     .leg-note-input {
@@ -263,6 +306,7 @@
       background: var(--bg-subtle); color: var(--text-main); font-size: 12px; cursor: pointer;
     }
     .chip:hover { border-color: var(--accent); color: var(--accent); }
+    .chip.selected { background: var(--accent); color: #fff; border-color: var(--accent); }
 
     .result-item {
       border: 1px solid var(--border); background: var(--bg-card); border-radius: 12px;
@@ -282,29 +326,32 @@
     .ai-msg:last-child { border-bottom: none; margin-bottom: 0; }
 
     .map-container { flex: 1; position: relative; min-width: 0; min-height: 0; height: 100%; }
-    #map { position: absolute; inset: 0; width: 100%; height: 100%; background: #dbe4ee; z-index: 1; }
+    #map, #gmap { position: absolute; inset: 0; width: 100%; height: 100%; background: #dbe4ee; z-index: 1; }
+    #gmap { display: none; z-index: 2; }
 
     .map-filter-dark .leaflet-tile-pane { filter: invert(100%) hue-rotate(190deg) brightness(92%) contrast(95%) saturate(130%); }
     .map-filter-ukiyoe .leaflet-tile-pane { filter: sepia(52%) contrast(95%) brightness(97%) saturate(90%); }
     .map-filter-sakura .leaflet-tile-pane { filter: sepia(18%) hue-rotate(305deg) saturate(112%) brightness(102%); }
+    .map-filter-gstyle .leaflet-tile-pane { filter: brightness(104%) contrast(95%) saturate(122%) hue-rotate(-4deg); }
 
     .map-day-banner {
       position: absolute; top: 12px; left: 52px; z-index: 800; background: var(--bg-panel);
       border: 1px solid var(--border); border-radius: 12px; padding: 7px 12px; box-shadow: var(--shadow);
-      display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; max-width: 300px;
+      display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; max-width: 240px;
     }
 
     .map-style-bar {
       position: absolute; top: 12px; right: 12px; z-index: 800; background: var(--bg-panel);
       border: 1px solid var(--border); border-radius: 12px; padding: 6px; box-shadow: var(--shadow);
-      display: flex; flex-wrap: wrap; gap: 4px; max-width: calc(100% - 370px);
+      display: flex; flex-wrap: wrap; gap: 4px; max-width: calc(100% - 310px);
     }
     .map-style-btn {
-      border: none; background: transparent; color: var(--text-main); padding: 5px 9px;
+      border: none; background: transparent; color: var(--text-main); padding: 5px 8px;
       border-radius: 8px; font-size: 11px; font-weight: 600; cursor: pointer; font-family: inherit;
     }
     .map-style-btn.active { background: var(--accent); color: #fff; }
     [data-theme="neon"] .map-style-btn.active { color: #050814; }
+    .map-style-btn.gm-btn { border: 1px solid rgba(66,133,244,0.35); }
 
     .map-legend {
       position: absolute; bottom: 58px; left: 12px; z-index: 800; background: var(--bg-panel);
@@ -312,7 +359,8 @@
       font-size: 11px; display: flex; flex-direction: column; gap: 4px;
     }
     .legend-item { display: flex; align-items: center; gap: 7px; font-weight: 600; color: var(--text-main); }
-    .legend-line { width: 22px; height: 4px; border-radius: 4px; display: inline-block; }
+    .legend-line { width: 24px; height: 7px; border-radius: 4px; display: inline-block; border: 2px solid #000000; }
+    .map-is-dark .legend-line { border-color: #ffffff; }
 
     .map-hint {
       position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 800;
@@ -321,32 +369,91 @@
       pointer-events: none; white-space: nowrap;
     }
 
-    .custom-pin {
-      display: flex; align-items: center; justify-content: center; width: 34px; height: 34px;
-      border-radius: 50% 50% 50% 0; transform: rotate(-45deg); border: 2.5px solid #ffffff;
-      box-shadow: 0 3px 10px rgba(0,0,0,0.35); cursor: grab;
+    .empty-div-icon { background: transparent !important; border: none !important; }
+    .map-pin-wrap {
+      position: relative; transform: translate(-50%, -100%);
+      display: inline-flex; flex-direction: column; align-items: center;
+      cursor: grab; user-select: none;
     }
-    .custom-pin-inner {
-      transform: rotate(45deg); color: #fff; font-size: 13px; font-weight: 700;
-      display: flex; align-items: center; gap: 1px;
+    .map-pill-pin {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 8px 3px 4px; border-radius: 999px;
+      border: 2.5px solid #000000;
+      box-shadow: 0 0 0 1.5px rgba(255,255,255,0.85), 0 4px 10px rgba(0,0,0,0.45);
+      color: #ffffff; white-space: nowrap;
+    }
+    .map-is-dark .map-pill-pin {
+      border-color: #ffffff;
+      box-shadow: 0 0 0 1.5px rgba(0,0,0,0.75), 0 4px 12px rgba(0,0,0,0.7);
+    }
+    .map-pill-num {
+      min-width: 20px; height: 20px; padding: 0 4px; border-radius: 999px;
+      background: rgba(0, 0, 0, 0.36); color: #ffffff; font-size: 11.5px;
+      font-weight: 800; display: grid; place-items: center;
+      border: 1px solid rgba(255,255,255,0.4);
+    }
+    .map-pill-icon { font-size: 15px; line-height: 1; text-shadow: 0 1px 2px rgba(0,0,0,0.65); }
+    .map-pin-tip-wrap { position: relative; width: 0; height: 0; margin-top: -1px; }
+    .map-pin-tip-border {
+      position: absolute; left: -8px; top: 0; width: 0; height: 0;
+      border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 10px solid #000000;
+    }
+    .map-is-dark .map-pin-tip-border { border-top-color: #ffffff; }
+    .map-pin-tip-fill {
+      position: absolute; left: -5px; top: -1px; width: 0; height: 0;
+      border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 7px solid #e11d48;
     }
 
     .station-pin {
       display: flex; align-items: center; justify-content: center;
-      width: 24px; height: 24px; border-radius: 50%;
+      width: 26px; height: 26px; border-radius: 50%;
       background: #ffffff; border: 2.5px solid #2563eb;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.3); font-size: 12px;
+      box-shadow: 0 0 0 2px #000000, 0 3px 8px rgba(0,0,0,0.45);
+      font-size: 13px; transform: translate(-50%, -50%);
     }
+    .map-is-dark .station-pin { box-shadow: 0 0 0 2px #ffffff, 0 3px 8px rgba(0,0,0,0.7); }
+
+    .transfer-pin {
+      display: flex; align-items: center; justify-content: center;
+      width: 28px; height: 28px; border-radius: 50%;
+      background: #f59e0b; border: 2.5px solid #000000;
+      box-shadow: 0 0 0 2px rgba(255,255,255,0.9), 0 3px 8px rgba(0,0,0,0.5);
+      font-size: 14px; transform: translate(-50%, -50%);
+    }
+    .map-is-dark .transfer-pin {
+      border-color: #ffffff;
+      box-shadow: 0 0 0 2px rgba(0,0,0,0.8), 0 3px 8px rgba(0,0,0,0.75);
+    }
+
+    .mid-station-dot {
+      width: 11px; height: 11px; border-radius: 50%;
+      background: #ffffff; border: 2.5px solid #2563eb;
+      box-shadow: 0 0 0 1.5px #000000;
+      transform: translate(-50%, -50%);
+    }
+    .map-is-dark .mid-station-dot { box-shadow: 0 0 0 1.5px #ffffff; }
 
     .leaflet-popup-content-wrapper {
       background: var(--bg-panel); color: var(--text-main); border-radius: 14px;
       border: 1px solid var(--border); padding: 0; overflow: hidden;
     }
-    .leaflet-popup-content { margin: 0; width: 265px !important; }
-    .popup-img { width: 100%; height: 120px; object-fit: cover; display: block; background: var(--bg-subtle); }
-    .popup-body { padding: 10px 12px; }
+    .leaflet-popup-content { margin: 0; width: 278px !important; }
+    .popup-img { width: 100%; height: 115px; object-fit: cover; display: block; background: var(--bg-subtle); }
+    .popup-body { padding: 10px 12px; color: #1f1924; }
+    .leaflet-popup-content .popup-body { color: var(--text-main); }
     .popup-title { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
-    .popup-desc { font-size: 12px; color: var(--text-muted); line-height: 1.4; margin-bottom: 8px; }
+    .popup-desc { font-size: 12px; color: #555; line-height: 1.4; margin-bottom: 8px; }
+    .leaflet-popup-content .popup-desc { color: var(--text-muted); }
+    .popup-icon-bar {
+      display: flex; flex-wrap: wrap; gap: 3px; margin-bottom: 8px;
+      padding: 5px; background: #f8f5f6; border-radius: 8px; border: 1px solid #e5dce0;
+    }
+    .leaflet-popup-content .popup-icon-bar { background: var(--bg-subtle); border-color: var(--border); }
+    .popup-emoji-btn {
+      border: 1px solid transparent; background: transparent; cursor: pointer;
+      font-size: 15px; padding: 2px 4px; border-radius: 6px;
+    }
+    .popup-emoji-btn:hover, .popup-emoji-btn.active { background: #fff; border-color: var(--accent); }
 
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(0,0,0,0.55); backdrop-filter: blur(4px);
@@ -355,7 +462,7 @@
     .modal-backdrop.open { display: flex; }
     .modal {
       background: var(--bg-panel); color: var(--text-main); border: 1px solid var(--border);
-      border-radius: 18px; width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto;
+      border-radius: 18px; width: 100%; max-width: 540px; max-height: 90vh; overflow-y: auto;
       padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.35);
     }
     .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
@@ -369,6 +476,15 @@
     }
     .emoji-opt.selected { border-color: var(--accent); background: var(--accent-soft); }
 
+    .station-picker-card {
+      background: var(--bg-subtle); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; margin-bottom: 12px;
+    }
+    .station-search-list {
+      max-height: 140px; overflow-y: auto; margin-top: 6px;
+      display: flex; flex-direction: column; gap: 5px;
+    }
+
     .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
     .theme-card {
       border: 1px solid var(--border); border-radius: 12px; padding: 10px;
@@ -381,7 +497,7 @@
       padding: 10px 18px; border-radius: 999px; box-shadow: 0 8px 25px rgba(0,0,0,0.3);
     }
 
-    @media (max-width: 980px) {
+    @media (max-width: 1080px) {
       .map-day-banner { display: none; }
       .map-style-bar { max-width: calc(100% - 70px); }
     }
@@ -423,6 +539,7 @@
           <div id="daysBar" class="days-bar"></div>
           <button class="btn btn-sm" onclick="toggleAllAccordions()" title="Apri o chiudi tutti i giorni">⇅</button>
         </div>
+        <div class="reorder-hint">✋ Tieni premuto ~1,5s su una tappa per spostarla nell'elenco</div>
         <div id="daysAccordionList"></div>
       </section>
 
@@ -492,26 +609,61 @@
       </section>
     </aside>
 
-    <section class="map-container">
+    <section id="mapContainer" class="map-container map-is-light">
       <div id="mapDayBanner" class="map-day-banner"></div>
       <div class="map-style-bar" id="mapStyleBar">
+        <button class="map-style-btn gm-btn" data-style="gm_roadmap" onclick="setMapStyle('gm_roadmap')">🇬 Google Strade</button>
+        <button class="map-style-btn gm-btn" data-style="gm_hybrid" onclick="setMapStyle('gm_hybrid')">🇬 Google Ibrida</button>
+        <button class="map-style-btn gm-btn" data-style="gm_satellite" onclick="setMapStyle('gm_satellite')">🇬 Google Sat</button>
+        <button class="map-style-btn gm-btn" data-style="gm_terrain" onclick="setMapStyle('gm_terrain')">🇬 Google Rilievi</button>
         <button class="map-style-btn active" data-style="street" onclick="setMapStyle('street')">🗺️ Standard</button>
-        <button class="map-style-btn" data-style="gsi" onclick="setMapStyle('gsi')">🇯🇵 Giappone GSI</button>
+        <button class="map-style-btn" data-style="gstyle" onclick="setMapStyle('gstyle')">🎨 Stradale Vivo</button>
+        <button class="map-style-btn" data-style="gsi" onclick="setMapStyle('gsi')">🇯🇵 GSI</button>
         <button class="map-style-btn" data-style="light" onclick="setMapStyle('light')">🤍 Minimal</button>
+        <button class="map-style-btn" data-style="darkgray" onclick="setMapStyle('darkgray')">🌑 Dark</button>
         <button class="map-style-btn" data-style="dark" onclick="setMapStyle('dark')">🌃 Cyberpunk</button>
         <button class="map-style-btn" data-style="ukiyoe" onclick="setMapStyle('ukiyoe')">📜 Ukiyo-e</button>
         <button class="map-style-btn" data-style="sakura" onclick="setMapStyle('sakura')">🌸 Sakura</button>
-        <button class="map-style-btn" data-style="sat" onclick="setMapStyle('sat')">🛰️ Satellite</button>
+        <button class="map-style-btn" data-style="hybrid" onclick="setMapStyle('hybrid')">🛰️ Ibrida</button>
         <button class="map-style-btn" data-style="topo" onclick="setMapStyle('topo')">⛰️ Topo</button>
+        <button class="map-style-btn" style="border-left:1px solid var(--border); color:var(--accent);" onclick="openModal('gmapsKeyModal')" title="Inserisci o cambia la tua Google Maps Demo Key">🔑 Key Google</button>
+        <button class="map-style-btn" style="color:var(--accent);" onclick="openViewInGoogleMaps()" title="Apri la zona attuale su Google Maps">↗️</button>
       </div>
       <div id="map"></div>
+      <div id="gmap"></div>
       <div class="map-legend" id="mapLegend"></div>
-      <div class="map-hint" id="mapHint">💡 Clicca per aggiungere • Trascina un pin per spostarlo • 🚉 Stazioni auto</div>
+      <div class="map-hint" id="mapHint">💡 Trascina per muoverti • Rotellina senza Ctrl • Percorsi pedonali & ferroviari reali</div>
     </section>
   </main>
 
   <button id="mobileToggleBtn" class="btn btn-primary mobile-toggle" onclick="toggleMobileView()">🗺️ Vedi Mappa</button>
 
+  <!-- MODAL: GOOGLE MAPS DEMO KEY -->
+  <div id="gmapsKeyModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>🔑 Google Maps API / Demo Key</h3>
+        <button class="btn btn-sm" onclick="closeModal('gmapsKeyModal')">✕</button>
+      </div>
+      <div class="ai-box" style="font-size:12.5px; line-height:1.5;">
+        <strong>Sicurezza 100%:</strong> La chiave viene salvata <strong>solo nel tuo browser</strong> (<code>localStorage</code>) e <strong>non</strong> viene pubblicata nel codice su GitHub.<br>
+        Puoi usare la tua <em>Maps Demo Key</em> (per uso personale/test) oppure una chiave standard di Google Maps.
+      </div>
+      <div class="form-group">
+        <label class="form-label">Incolla qui la tua Google Maps Key (AIza...)</label>
+        <input id="gmapsKeyInput" type="password" class="input" placeholder="AIzaSy..." />
+      </div>
+      <div style="display:flex; justify-content:space-between; gap:8px; margin-top:12px;">
+        <button class="btn btn-sm btn-danger" onclick="clearGoogleMapsKey()">🗑️ Rimuovi chiave</button>
+        <div style="display:flex; gap:8px;">
+          <button class="btn" onclick="closeModal('gmapsKeyModal')">Annulla</button>
+          <button class="btn btn-primary" onclick="saveAndActivateGoogleMapsKey()">✅ Salva e Attiva Google Maps</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: AGGIUNGI / MODIFICA TAPPA -->
   <div id="stopModal" class="modal-backdrop">
     <div class="modal">
       <div class="modal-header">
@@ -522,9 +674,11 @@
       <div class="form-group">
         <label class="form-label">Nome del luogo *</label>
         <div style="display:flex; gap:6px;">
-          <input id="stopName" class="input" placeholder="Es. Senso-ji, Ichiran Ramen, Monte Fuji..." />
-          <button class="btn btn-sm" type="button" onclick="autoFetchWikipedia()" title="Cerca foto e descrizione gratis su Wikipedia">✨ Info & Foto</button>
+          <input id="stopName" class="input" placeholder="Es. Tokyo Tower, Ichiran Shibuya, Castello di Himeji..." />
+          <button class="btn btn-sm btn-primary" type="button" onclick="locateStopInModal()" title="Trova le coordinate esatte in Giappone + foto">🔍 Trova</button>
+          <button class="btn btn-sm" type="button" onclick="autoFetchWikipedia()" title="Cerca solo foto e info da Wikipedia">✨ Wiki</button>
         </div>
+        <div id="stopGeoStatus" style="font-size:11.5px; color:var(--accent); margin-top:4px; font-weight:600;"></div>
       </div>
       <div class="form-row">
         <div class="form-group">
@@ -554,7 +708,7 @@
         </div>
       </div>
       <div class="form-group">
-        <label class="form-label">Icona personalizzata</label>
+        <label class="form-label">Icona sulla mappa (accanto al numero)</label>
         <input id="stopIcon" class="input" value="⛩️" style="width:70px; text-align:center; font-size:18px;" />
         <div class="emoji-picker">
           <span class="emoji-opt" onclick="pickEmoji('⛩️')">⛩️</span>
@@ -569,20 +723,24 @@
           <span class="emoji-opt" onclick="pickEmoji('🛍️')">🛍️</span>
           <span class="emoji-opt" onclick="pickEmoji('☕')">☕</span>
           <span class="emoji-opt" onclick="pickEmoji('🦌')">🦌</span>
+          <span class="emoji-opt" onclick="pickEmoji('🍡')">🍡</span>
+          <span class="emoji-opt" onclick="pickEmoji('🐙')">🐙</span>
+          <span class="emoji-opt" onclick="pickEmoji('🍈')">🍈</span>
+          <span class="emoji-opt" onclick="pickEmoji('🌊')">🌊</span>
         </div>
       </div>
       <div class="form-row">
         <div class="form-group">
           <label class="form-label">Latitudine</label>
-          <input id="stopLat" type="number" step="any" class="input" />
+          <input id="stopLat" type="number" step="any" class="input" oninput="modalCoordsSource='manual'" />
         </div>
         <div class="form-group">
           <label class="form-label">Longitudine</label>
-          <input id="stopLng" type="number" step="any" class="input" />
+          <input id="stopLng" type="number" step="any" class="input" oninput="modalCoordsSource='manual'" />
         </div>
       </div>
       <div class="form-group">
-        <label class="form-label">URL Foto (lascia vuoto o clicca "✨ Info & Foto")</label>
+        <label class="form-label">URL Foto (lascia vuoto o clicca "🔍 Trova")</label>
         <input id="stopPhoto" class="input" placeholder="https://..." />
       </div>
       <div class="form-group">
@@ -591,11 +749,53 @@
       </div>
       <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
         <button class="btn" onclick="closeModal('stopModal')">Annulla</button>
-        <button class="btn btn-primary" onclick="saveStopFromModal()">💾 Salva Segnaposto</button>
+        <button id="saveStopBtn" class="btn btn-primary" onclick="saveStopFromModal()">💾 Salva Segnaposto</button>
       </div>
     </div>
   </div>
 
+  <!-- MODAL: SCEGLI STAZIONI METRO / TRENO -->
+  <div id="stationModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>🚉 Scegli Stazione di Partenza e Arrivo</h3>
+        <button class="btn btn-sm" onclick="closeModal('stationModal')">✕</button>
+      </div>
+      <input type="hidden" id="stationLegStopId" />
+      <div id="stationLegSubtitle" style="font-size:12.5px; color:var(--text-muted); margin-bottom:12px;"></div>
+
+      <div class="station-picker-card">
+        <div style="font-weight:700; font-size:13px; margin-bottom:6px;">🚉 1. Stazione di Partenza</div>
+        <div id="currentFromStationLabel" style="font-size:12px; color:var(--accent); font-weight:700; margin-bottom:8px;"></div>
+        <div class="form-label">Stazioni vicine suggerite:</div>
+        <div id="nearbyFromChips" class="quick-chips" style="margin-bottom:8px;"></div>
+        <div class="search-box" style="margin-bottom:4px;">
+          <input id="searchFromStationInput" class="input" placeholder="Cerca qualsiasi stazione (es. Shibuya, Tokyo, Ueno)..." onkeydown="if(event.key==='Enter') searchCustomStation('from')" />
+          <button class="btn btn-sm btn-primary" onclick="searchCustomStation('from')">🔍 Cerca</button>
+        </div>
+        <div id="resultsFromStation" class="station-search-list"></div>
+      </div>
+
+      <div class="station-picker-card">
+        <div style="font-weight:700; font-size:13px; margin-bottom:6px;">🏁 2. Stazione di Arrivo</div>
+        <div id="currentToStationLabel" style="font-size:12px; color:var(--accent); font-weight:700; margin-bottom:8px;"></div>
+        <div class="form-label">Stazioni vicine suggerite:</div>
+        <div id="nearbyToChips" class="quick-chips" style="margin-bottom:8px;"></div>
+        <div class="search-box" style="margin-bottom:4px;">
+          <input id="searchToStationInput" class="input" placeholder="Cerca qualsiasi stazione (es. Kyoto, Namba, Shinagawa)..." onkeydown="if(event.key==='Enter') searchCustomStation('to')" />
+          <button class="btn btn-sm btn-primary" onclick="searchCustomStation('to')">🔍 Cerca</button>
+        </div>
+        <div id="resultsToStation" class="station-search-list"></div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; gap:8px; margin-top:12px;">
+        <button class="btn btn-sm" onclick="resetCustomStations()">✨ Ripristina Automatiche</button>
+        <button class="btn btn-primary" onclick="closeModal('stationModal')">✅ Fatto</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: STILE SITO -->
   <div id="themeModal" class="modal-backdrop">
     <div class="modal">
       <div class="modal-header">
@@ -636,6 +836,7 @@
     </div>
   </div>
 
+  <!-- MODAL: CONDIVIDI & PUBBLICA ONLINE -->
   <div id="shareModal" class="modal-backdrop">
     <div class="modal">
       <div class="modal-header">
@@ -669,15 +870,37 @@
 
   <script>
     const DAY_COLORS = ['#e11d48', '#2563eb', '#059669', '#d97706', '#7c3aed', '#0891b2', '#db2777'];
+    const QUICK_ICONS = ['⛩️', '🍜', '🍣', '🗼', '🏯', '🌸', '🗻', '🚅', '🏨', '🛍️', '☕', '🦌', '🍡', '🐙', '🍈', '🌊', '📍'];
 
     const TRANSPORT_MODES = {
-      foot:       { label: "🚶 A piedi",       short: "A piedi",       icon: "🚶", color: "#10b981", speedKmh: 4.5,  osrm: "foot",    dash: "3, 6",   weight: 4.5 },
-      metro:      { label: "🚇 Metro / Treno", short: "Metro / Treno", icon: "🚇", color: "#2563eb", speedKmh: 30,   osrm: null,      dash: "8, 6",   weight: 4.5 },
-      shinkansen: { label: "🚄 Shinkansen",    short: "Shinkansen",    icon: "🚄", color: "#e11d48", speedKmh: 220,  osrm: null,      dash: "14, 7",  weight: 5.5 },
-      bus:        { label: "🚌 Autobus",       short: "Autobus",       icon: "🚌", color: "#f59e0b", speedKmh: 22,   osrm: "driving", dash: null,     weight: 4.5 },
-      car:        { label: "🚕 Taxi / Auto",   short: "Taxi / Auto",   icon: "🚕", color: "#8b5cf6", speedKmh: 35,   osrm: "driving", dash: null,     weight: 4.5 },
-      ferry:      { label: "⛴️ Traghetto",     short: "Traghetto",     icon: "⛴️", color: "#06b6d4", speedKmh: 25,   osrm: null,      dash: "6, 8",   weight: 4.5 }
+      foot:       { label: "🚶 A piedi",       short: "A piedi",       icon: "🚶", color: "#10b981", speedKmh: 4.5,  valhalla: "pedestrian", dash: "4, 7",   weight: 4.5 },
+      metro:      { label: "🚇 Metro / Treno", short: "Metro / Treno", icon: "🚇", color: "#2563eb", speedKmh: 28,   valhalla: null,         dash: "9, 6",   weight: 4.5 },
+      shinkansen: { label: "🚄 Shinkansen",    short: "Shinkansen",    icon: "🚄", color: "#e11d48", speedKmh: 210,  valhalla: null,         dash: "14, 7",  weight: 5.5 },
+      bus:        { label: "🚌 Autobus",       short: "Autobus",       icon: "🚌", color: "#f59e0b", speedKmh: 22,   valhalla: "bus",        dash: null,     weight: 4.5 },
+      car:        { label: "🚕 Taxi / Auto",   short: "Taxi / Auto",   icon: "🚕", color: "#8b5cf6", speedKmh: 35,   valhalla: "auto",       dash: null,     weight: 4.5 },
+      ferry:      { label: "⛴️ Traghetto",     short: "Traghetto",     icon: "⛴️", color: "#06b6d4", speedKmh: 25,   valhalla: null,         dash: "7, 7",   weight: 4.5 }
     };
+
+    const SHINKANSEN_CORRIDOR = [
+      { name: "Hiroshima (広島)", lat: 34.3977, lng: 132.4754 },
+      { name: "Fukuyama (福山)", lat: 34.4892, lng: 133.3614 },
+      { name: "Okayama (岡山)", lat: 34.6664, lng: 133.9185 },
+      { name: "Himeji (姫路)", lat: 34.8271, lng: 134.6906 },
+      { name: "Shin-Kobe (新神戸)", lat: 34.7064, lng: 135.1956 },
+      { name: "Shin-Osaka (新大阪)", lat: 34.7335, lng: 135.5003 },
+      { name: "Kyoto (京都)", lat: 34.9858, lng: 135.7588 },
+      { name: "Maibara (米原)", lat: 35.3145, lng: 136.2896 },
+      { name: "Nagoya (名古屋)", lat: 35.1709, lng: 136.8815 },
+      { name: "Hamamatsu (浜松)", lat: 34.7038, lng: 137.7347 },
+      { name: "Shizuoka (静岡)", lat: 34.9717, lng: 138.3889 },
+      { name: "Atami (熱海)", lat: 35.1036, lng: 139.0777 },
+      { name: "Odawara (小田原)", lat: 35.2562, lng: 139.1556 },
+      { name: "Shin-Yokohama (新横浜)", lat: 35.5075, lng: 139.6176 },
+      { name: "Shinagawa (品川)", lat: 35.6285, lng: 139.7388 },
+      { name: "Tokyo (東京)", lat: 35.6812, lng: 139.7671 },
+      { name: "Ueno (上野)", lat: 35.7138, lng: 139.7773 },
+      { name: "Omiya (大宮)", lat: 35.9063, lng: 139.6240 }
+    ];
 
     const JAPAN_STATIONS_DB = [
       { name: "Asakusa (浅草)", lat: 35.7118, lng: 139.7984, net: "Tokyo Metro Ginza / Toei Asakusa / Tobu", shinkansen: false },
@@ -693,6 +916,8 @@
       { name: "Tsukiji (築地)", lat: 35.6680, lng: 139.7725, net: "Tokyo Metro Hibiya Line", shinkansen: false },
       { name: "Shin-Toyosu (新豊洲)", lat: 35.6491, lng: 139.7900, net: "Yurikamome Line", shinkansen: false },
       { name: "Roppongi (六本木)", lat: 35.6628, lng: 139.7314, net: "Tokyo Metro Hibiya / Toei Oedo", shinkansen: false },
+      { name: "Ikebukuro (池袋)", lat: 35.7295, lng: 139.7109, net: "JR Yamanote / Tokyo Metro Marunouchi", shinkansen: false },
+      { name: "Ginza (銀座)", lat: 35.6717, lng: 139.7649, net: "Tokyo Metro Ginza / Marunouchi / Hibiya", shinkansen: false },
       { name: "Shinagawa (品川)", lat: 35.6285, lng: 139.7388, net: "JR Shinkansen / Yamanote / Keikyu", shinkansen: true },
       { name: "Shimoyoshida (下吉田)", lat: 35.4979, lng: 138.8045, net: "Fujikyu Railway Line", shinkansen: false },
       { name: "Kawaguchiko (河口湖)", lat: 35.4983, lng: 138.7689, net: "Fujikyu Railway Line", shinkansen: false },
@@ -709,6 +934,7 @@
       { name: "Osakajokoen (大阪城公園)", lat: 34.6890, lng: 135.5345, net: "JR Osaka Loop Line", shinkansen: false },
       { name: "Morinomiya (森ノ宮)", lat: 34.6813, lng: 135.5340, net: "Osaka Metro Chuo / JR Loop", shinkansen: false },
       { name: "Namba / Shinsaibashi (難波・心斎橋)", lat: 34.6715, lng: 135.5008, net: "Osaka Metro Midosuji / Kintetsu", shinkansen: false },
+      { name: "Osaka / Umeda (大阪・梅田)", lat: 34.7025, lng: 135.4959, net: "JR / Osaka Metro Midosuji / Hankyu", shinkansen: false },
       { name: "Shin-Osaka (新大阪)", lat: 34.7335, lng: 135.5003, net: "JR Tokaido-Sanyo Shinkansen / Midosuji", shinkansen: true },
       { name: "Kamakura (鎌倉)", lat: 35.3190, lng: 139.5504, net: "JR Yokosuka / Enoden", shinkansen: false },
       { name: "Hase (長谷)", lat: 35.3113, lng: 139.5361, net: "Enoden Electric Railway", shinkansen: false },
@@ -753,1177 +979,450 @@
 
     let trip = loadInitialTrip();
     let activeMapDayId = (trip.days[0] && trip.days[0].id) || null;
-    let map, currentTileGroup, markersLayer, routesLayer, stationsLayer;
+    let activeEngine = "leaflet";
+    let map, currentTileGroup, markersLayer, routesLayer, stationsLayer, previewLayer;
+    let gmap, gmapTransitLayer, gmapInfoWindow, gmapMarkers = [], gmapPolylines = [], gmapPreviewMarker = null, gmapPendingStyle = null;
     let routeCache = {};
+    let railRouteCache = {};
     let osmStationCache = {};
     let showingMobileMap = false;
+    let modalCoordsSource = "auto";
 
-    const TILE_PROVIDERS = {
-      street: { url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", attr: "Tiles © Esri", maxNativeZoom: 18, filter: "" },
-      gsi: { url: "https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png", attr: "Map © GSI Japan (国土地理院)", maxNativeZoom: 18, filter: "" },
-      light: { url: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", overlayUrl: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}", attr: "Tiles © Esri", maxNativeZoom: 16, filter: "" },
-      dark: { url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", attr: "Tiles © Esri", maxNativeZoom: 18, filter: "map-filter-dark" },
-      ukiyoe: { url: "https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png", attr: "Map © GSI Japan (国土地理院)", maxNativeZoom: 18, filter: "map-filter-ukiyoe" },
-      sakura: { url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", attr: "Tiles © Esri", maxNativeZoom: 18, filter: "map-filter-sakura" },
-      sat: { url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", overlayUrl: "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", attr: "Tiles © Esri World Imagery", maxNativeZoom: 18, filter: "" },
-      topo: { url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}", attr: "Tiles © Esri World Topo", maxNativeZoom: 18, filter: "" }
+    const GMAPS_STYLES = {
+      gm_roadmap:   { type: "roadmap",   isDark: false },
+      gm_hybrid:    { type: "hybrid",    isDark: true  },
+      gm_satellite: { type: "satellite", isDark: true  },
+      gm_terrain:   { type: "terrain",   isDark: false }
     };
 
-    function encodeTripToB64(obj) {
-      const bytes = new TextEncoder().encode(JSON.stringify(obj));
-      let bin = "";
-      bytes.forEach(b => bin += String.fromCharCode(b));
-      return btoa(bin);
+    const TILE_PROVIDERS = {
+      street:   { url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", attr: "Tiles © Esri", maxNativeZoom: 18, filter: "", isDark: false },
+      gstyle:   { url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", attr: "Tiles © Esri", maxNativeZoom: 18, filter: "map-filter-gstyle", isDark: false },
+      gsi:      { url: "https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png", attr: "Map © GSI Japan (国土地理院)", maxNativeZoom: 18, filter: "", isDark: false },
+      light:    { url: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", overlays: ["https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}"], attr: "Tiles © Esri", maxNativeZoom: 16, filter: "", isDark: false },
+      darkgray: { url: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", overlays: ["https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}"], attr: "Tiles © Esri", maxNativeZoom: 16, filter: "", isDark: true },
+      dark:     { url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", attr: "Tiles © Esri", maxNativeZoom: 18, filter: "map-filter-dark", isDark: true },
+      ukiyoe:   { url: "https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png", attr: "Map © GSI Japan (国土地理院)", maxNativeZoom: 18, filter: "map-filter-ukiyoe", isDark: false },
+      sakura:   { url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", attr: "Tiles © Esri", maxNativeZoom: 18, filter: "map-filter-sakura", isDark: false },
+      hybrid: {
+        url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+        overlays: [
+          "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}",
+          "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}"
+        ],
+        attr: "Tiles © Esri World Imagery & Transportation", maxNativeZoom: 18, filter: "", isDark: true
+      },
+      topo:     { url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}", attr: "Tiles © Esri World Topo", maxNativeZoom: 18, filter: "", isDark: false }
+    };
+
+    function getGoogleMapsKey() {
+      try { return localStorage.getItem("tablog_gmaps_key") || ""; } catch (e) { return ""; }
     }
 
-    function decodeTripFromB64(b64) {
-      const bin = atob(b64);
-      const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
-      return JSON.parse(new TextDecoder().decode(bytes));
+    function isCurrentMapDark() {
+      const style = trip.mapStyle || "street";
+      if (GMAPS_STYLES[style]) return GMAPS_STYLES[style].isDark;
+      return !!(TILE_PROVIDERS[style] && TILE_PROVIDERS[style].isDark);
     }
 
-    function loadInitialTrip() {
-      try {
-        if (location.hash.startsWith("#trip=")) {
-          const parsed = decodeTripFromB64(location.hash.slice(6));
-          if (parsed && parsed.days && parsed.stops) return normalizeTrip(parsed);
+    function getMapContrastCasingColor() {
+      return isCurrentMapDark() ? "#ffffff" : "#000000";
+    }
+
+    function getActiveMapCenter() {
+      if (activeEngine === "gmaps" && gmap) {
+        const c = gmap.getCenter();
+        return { lat: c.lat(), lng: c.lng() };
+      }
+      if (map) {
+        const c = map.getCenter();
+        return { lat: c.lat, lng: c.lng };
+      }
+      return { lat: 35.68, lng: 139.76 };
+    }
+
+    function closeActivePopups() {
+      if (map) map.closePopup();
+      if (gmapInfoWindow) gmapInfoWindow.close();
+    }
+
+    function buildSvgPinUrl(num, emoji, fillColor, borderColor) {
+      const safeNum = String(num).replace(/[<>&]/g, "");
+      const safeEm = String(emoji || "📍").replace(/[<>&]/g, "");
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="70" height="44" viewBox="0 0 70 44">
+        <path d="M27,29 L35,42 L43,29 Z" fill="${borderColor}"/>
+        <rect x="3" y="2" width="64" height="30" rx="15" fill="${fillColor}" stroke="${borderColor}" stroke-width="2.5"/>
+        <path d="M29.5,30 L35,39 L40.5,30 Z" fill="${fillColor}"/>
+        <circle cx="18" cy="17" r="10.5" fill="rgba(0,0,0,0.38)" stroke="rgba(255,255,255,0.45)" stroke-width="1"/>
+        <text x="18" y="21" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="800" fill="#ffffff">${safeNum}</text>
+        <text x="45.5" y="22.5" text-anchor="middle" font-size="16">${safeEm}</text>
+      </svg>`;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    function buildSvgStationUrl(ringColor, outerBorder) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+        <circle cx="16" cy="16" r="14" fill="${outerBorder}"/>
+        <circle cx="16" cy="16" r="12" fill="#ffffff" stroke="${ringColor}" stroke-width="2.5"/>
+        <text x="16" y="21" text-anchor="middle" font-size="14">🚉</text>
+      </svg>`;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    function buildSvgTransferUrl(outerBorder) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 34 34">
+        <circle cx="17" cy="17" r="15" fill="${outerBorder}"/>
+        <circle cx="17" cy="17" r="13" fill="#f59e0b" stroke="#ffffff" stroke-width="1.5"/>
+        <text x="17" y="22" text-anchor="middle" font-size="15">🔄</text>
+      </svg>`;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    function buildSvgMidDotUrl(ringColor, outerBorder) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+        <circle cx="8" cy="8" r="7" fill="${outerBorder}"/>
+        <circle cx="8" cy="8" r="5" fill="#ffffff" stroke="${ringColor}" stroke-width="2"/>
+      </svg>`;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    // Disegna OGNI traccia con BORDO NERO (#000000) o BIANCO (#ffffff) netto e continuo (100% visibile)
+    function drawContrastedPolyline(latlngs, opts, tooltipText) {
+      const casingColor = getMapContrastCasingColor();
+      const innerWeight = opts.weight || 4.5;
+      const casingWeight = innerWeight + 5; // 2.5px di bordo netto su entrambi i lati
+
+      if (activeEngine === "gmaps" && gmap) {
+        const path = latlngs.map(([lat, lng]) => ({ lat, lng }));
+        const casing = new google.maps.Polyline({
+          path, map: gmap, strokeColor: casingColor, strokeWeight: casingWeight,
+          strokeOpacity: 1, zIndex: 1
+        });
+        gmapPolylines.push(casing);
+
+        if (opts.dashArray) {
+          const dashed = new google.maps.Polyline({
+            path, map: gmap, strokeOpacity: 0, zIndex: 2,
+            icons: [{
+              icon: { path: "M 0,-1 0,1", strokeOpacity: 1, strokeColor: opts.color, strokeWeight: innerWeight, scale: 3.5 },
+              offset: "0", repeat: "15px"
+            }]
+          });
+          gmapPolylines.push(dashed);
+        } else {
+          const solid = new google.maps.Polyline({
+            path, map: gmap, strokeColor: opts.color, strokeWeight: innerWeight, strokeOpacity: 1, zIndex: 2
+          });
+          gmapPolylines.push(solid);
         }
-        const saved = localStorage.getItem("tablog_japan_v3");
-        if (saved) return normalizeTrip(JSON.parse(saved));
-      } catch (e) {}
-      return JSON.parse(JSON.stringify(DEFAULT_TRIP));
-    }
-
-    function normalizeTrip(t) {
-      t.days.forEach((d, idx) => { if (typeof d.collapsed !== "boolean") d.collapsed = idx > 0; });
-      t.stops.forEach(s => { if (!s.transportToNext) s.transportToNext = "foot"; });
-      return t;
-    }
-
-    function saveState() {
-      try { localStorage.setItem("tablog_japan_v3", JSON.stringify(trip)); } catch (e) {}
-    }
-
-    window.addEventListener("DOMContentLoaded", () => {
-      document.getElementById("tripTitleInput").value = trip.title;
-      document.getElementById("tripTitleInput").addEventListener("input", (e) => { trip.title = e.target.value; saveState(); });
-      applySiteTheme(trip.theme || "sakura", false);
-      renderLegend();
-
-      if (typeof L === "undefined") {
-        document.getElementById("map").innerHTML = `<div style="display:grid;place-items:center;height:100%;padding:24px;text-align:center;color:#333;"><div><h3>⚠️ Mappa non caricata</h3><p style="margin-top:8px;font-size:13px;">Controlla la connessione internet.</p></div></div>`;
         return;
       }
 
-      initMap();
-      setMapStyle(TILE_PROVIDERS[trip.mapStyle] ? trip.mapStyle : "street", false);
-      renderAll();
-      fitMapToActiveDay();
-      hydrateDefaultPhotos();
+      // Leaflet: bordo esterno continuo opaco + traccia interna colorata
+      L.polyline(latlngs, {
+        color: casingColor,
+        weight: casingWeight,
+        opacity: 1,
+        lineCap: "round",
+        lineJoin: "round"
+      }).addTo(routesLayer);
 
-      try {
-        document.getElementById("geminiKeyInput").value = localStorage.getItem("tablog_gemini_key") || "";
-        document.getElementById("geminiModelInput").value = localStorage.getItem("tablog_gemini_model") || "gemini-2.5-flash";
-      } catch (e) {}
-    });
-
-    function renderLegend() {
-      const el = document.getElementById("mapLegend");
-      if (!el) return;
-      el.innerHTML = Object.values(TRANSPORT_MODES).map(cfg => `
-        <div class="legend-item">
-          <span class="legend-line" style="background:${cfg.color}; ${cfg.dash ? 'border-top: 2px dashed ' + cfg.color + '; background: transparent; height:0;' : ''}"></span>
-          <span>${cfg.icon} ${cfg.short}</span>
-        </div>
-      `).join("") + `<div class="legend-item"><span>🚉</span><span>Stazione Metro/Treno</span></div>`;
+      const inner = L.polyline(latlngs, {
+        color: opts.color,
+        weight: innerWeight,
+        dashArray: opts.dashArray || null,
+        opacity: 1,
+        lineCap: opts.dashArray ? "butt" : "round",
+        lineJoin: "round"
+      }).addTo(routesLayer);
+      if (tooltipText) inner.bindTooltip(tooltipText, { sticky: true });
     }
 
-    function initMap() {
-      map = L.map("map", { zoomControl: true }).setView([35.71, 139.79], 13);
-      currentTileGroup = L.layerGroup().addTo(map);
-      routesLayer = L.layerGroup().addTo(map);
-      stationsLayer = L.layerGroup().addTo(map);
-      markersLayer = L.layerGroup().addTo(map);
-      map.on("click", (e) => openNewStopModal(e.latlng.lat, e.latlng.lng));
-      setTimeout(() => map.invalidateSize(), 250);
-      window.addEventListener("resize", () => map.invalidateSize());
+    /* =======================================================
+       DECODIFICA POLYLINE6 VALHALLA & ROUTING MULTIMODALE REALE
+       ======================================================= */
+    function decodePolyline6(str) {
+      let index = 0, lat = 0, lon = 0;
+      const coords = [];
+      const factor = 1e6;
+      while (index < str.length) {
+        let shift = 0, result = 0, byte;
+        do {
+          byte = str.charCodeAt(index++) - 63;
+          result |= (byte & 0x1f) << shift;
+          shift += 5;
+        } while (byte >= 0x20);
+        lat += (result & 1) ? ~(result >> 1) : (result >> 1);
+
+        shift = 0; result = 0;
+        do {
+          byte = str.charCodeAt(index++) - 63;
+          result |= (byte & 0x1f) << shift;
+          shift += 5;
+        } while (byte >= 0x20);
+        lon += (result & 1) ? ~(result >> 1) : (result >> 1);
+
+        coords.push([lat / factor, lon / factor]);
+      }
+      return coords;
     }
 
-    function setMapStyle(styleKey, persist = true) {
-      if (!map) return;
-      const key = TILE_PROVIDERS[styleKey] ? styleKey : "street";
-      const cfg = TILE_PROVIDERS[key];
-
-      currentTileGroup.clearLayers();
-      const baseLayer = L.tileLayer(cfg.url, { attribution: cfg.attr, maxNativeZoom: cfg.maxNativeZoom || 18, maxZoom: 19 }).addTo(currentTileGroup);
-
-      let tileErrors = 0;
-      baseLayer.on("tileerror", () => { tileErrors++; if (tileErrors === 4 && key !== "gsi") setMapStyle("gsi", false); });
-
-      if (cfg.overlayUrl) {
-        L.tileLayer(cfg.overlayUrl, { maxNativeZoom: cfg.maxNativeZoom || 18, maxZoom: 19 }).addTo(currentTileGroup);
+    async function fetchRealRoadOrWalkRoute(ptA, ptB, modeKey) {
+      const distStraight = haversine(ptA, ptB);
+      if (distStraight < 30) {
+        const speed = (TRANSPORT_MODES[modeKey] || TRANSPORT_MODES.foot).speedKmh;
+        return { coords: [[ptA.lat, ptA.lng], [ptB.lat, ptB.lng]], distance: distStraight, duration: Math.max(30, (distStraight / 1000) / speed * 3600) };
       }
 
-      const mapEl = document.getElementById("map");
-      mapEl.classList.remove("map-filter-dark", "map-filter-ukiyoe", "map-filter-sakura");
-      if (cfg.filter) mapEl.classList.add(cfg.filter);
+      const cacheKey = `val:${modeKey}:${ptA.lat.toFixed(4)},${ptA.lng.toFixed(4)}->${ptB.lat.toFixed(4)},${ptB.lng.toFixed(4)}`;
+      if (routeCache[cacheKey]) return routeCache[cacheKey];
 
-      document.querySelectorAll(".map-style-btn").forEach(b => b.classList.toggle("active", b.dataset.style === key));
-      if (persist) { trip.mapStyle = key; saveState(); }
+      const cfg = TRANSPORT_MODES[modeKey] || TRANSPORT_MODES.foot;
+      const costing = cfg.valhalla || "pedestrian";
+
+      // 1. Prova Valhalla (FOSSGIS) - ha profili REALI per pedestrian, bus, auto fino a 150 km!
+      if (distStraight <= 145000) {
+        try {
+          const payload = JSON.stringify({
+            locations: [
+              { lat: ptA.lat, lon: ptA.lng },
+              { lat: ptB.lat, lon: ptB.lng }
+            ],
+            costing,
+            units: "kilometers"
+          });
+          const controller = new AbortController();
+          const tid = setTimeout(() => controller.abort(), 5000);
+          const resp = await fetch("https://valhalla1.openstreetmap.de/route?json=" + encodeURIComponent(payload), { signal: controller.signal });
+          clearTimeout(tid);
+          const data = await resp.json();
+
+          if (data && data.trip && data.trip.legs && data.trip.legs[0] && data.trip.legs[0].shape) {
+            const coords = decodePolyline6(data.trip.legs[0].shape);
+            const distance = (data.trip.summary.length || 0) * 1000;
+            let duration = data.trip.summary.time || ((distance / 1000) / cfg.speedKmh * 3600);
+            if (modeKey === "bus") duration *= 1.25; // fermate e semafori bus urbano
+            const res = { coords, distance, duration };
+            routeCache[cacheKey] = res;
+            return res;
+          }
+        } catch (e) {}
+      }
+
+      // 2. Fallback OSRM (solo per geometria stradale; se a piedi ricalcola la durata a 4.5 km/h!)
+      try {
+        const coordStr = `${ptA.lng},${ptA.lat};${ptB.lng},${ptB.lat}`;
+        const controller = new AbortController();
+        const tid = setTimeout(() => controller.abort(), 4500);
+        const resp = await fetch(`https://router.project-osrm.org/route/v1/driving/${coordStr}?overview=full&geometries=geojson`, { signal: controller.signal });
+        clearTimeout(tid);
+        const data = await resp.json();
+        if (data.code === "Ok" && data.routes && data.routes[0]) {
+          const r = data.routes[0];
+          const coords = r.geometry.coordinates.map(c => [c[1], c[0]]);
+          const distance = r.distance;
+          const duration = modeKey === "foot"
+            ? (distance / 1000) / 4.5 * 3600
+            : (modeKey === "bus" ? r.duration * 1.35 : r.duration);
+          const res = { coords, distance, duration };
+          routeCache[cacheKey] = res;
+          return res;
+        }
+      } catch (e) {}
+
+      // 3. Fallback geometrico
+      const est = estimateLeg(ptA, ptB, modeKey);
+      return { coords: [[ptA.lat, ptA.lng], [ptB.lat, ptB.lng]], distance: est.meters, duration: est.mins * 60 };
     }
 
-    function stationKey(lat, lng) { return `${lat.toFixed(3)},${lng.toFixed(3)}`; }
-
-    async function prefetchStationsForDay(dayStops) {
-      const needCoords = [];
-      for (let i = 0; i < dayStops.length - 1; i++) {
-        const s = dayStops[i];
-        const m = s.transportToNext || "foot";
-        if (m === "metro" || m === "shinkansen") {
-          [s, dayStops[i + 1]].forEach(pt => {
-            const k = stationKey(pt.lat, pt.lng);
-            if (!osmStationCache[k]) needCoords.push({ key: k, lat: pt.lat, lng: pt.lng });
-          });
+    /* =======================================================
+       ROUTING REALE SU BINARI + RILEVAMENTO SCALI / CAMBI LINEA
+       ======================================================= */
+    class MinHeap {
+      constructor() { this.a = []; }
+      push(x) {
+        this.a.push(x);
+        let i = this.a.length - 1;
+        while (i > 0) {
+          const p = (i - 1) >> 1;
+          if (this.a[p].f <= this.a[i].f) break;
+          [this.a[p], this.a[i]] = [this.a[i], this.a[p]];
+          i = p;
         }
       }
-      if (needCoords.length === 0) return;
+      pop() {
+        const top = this.a[0];
+        const last = this.a.pop();
+        if (this.a.length > 0) {
+          this.a[0] = last;
+          let i = 0, n = this.a.length;
+          while (true) {
+            let l = i * 2 + 1, r = l + 1, s = i;
+            if (l < n && this.a[l].f < this.a[s].f) s = l;
+            if (r < n && this.a[r].f < this.a[s].f) s = r;
+            if (s === i) break;
+            [this.a[i], this.a[s]] = [this.a[s], this.a[i]];
+            i = s;
+          }
+        }
+        return top;
+      }
+      get size() { return this.a.length; }
+    }
 
-      const unique = [];
-      const seen = new Set();
-      needCoords.forEach(c => { if (!seen.has(c.key)) { seen.add(c.key); unique.push(c); } });
+    function normalizeLineKey(name) {
+      return String(name || "")
+        .toLowerCase()
+        .replace(/tokyo metro|toei|jr east|jr west|osaka metro|kyoto subway|keihan|tobu|hankyu|kintetsu|line|railway|subway|sen|線|電鉄|鉄道/g, "")
+        .replace(/[^a-z0-9\u3040-\u30ff\u4e00-\u9faf]/g, "")
+        .trim();
+    }
+
+    function linesDiffer(a, b) {
+      const ka = normalizeLineKey(a);
+      const kb = normalizeLineKey(b);
+      if (!ka || !kb) return false;
+      if (ka === kb) return false;
+      if (ka.length >= 3 && kb.length >= 3 && (ka.includes(kb) || kb.includes(ka))) return false;
+      return true;
+    }
+
+    function computeShinkansenCorridorRoute(stFrom, stTo) {
+      let i1 = 0, i2 = 0, d1 = Infinity, d2 = Infinity;
+      SHINKANSEN_CORRIDOR.forEach((st, idx) => {
+        const a = haversine(stFrom, st), b = haversine(stTo, st);
+        if (a < d1) { d1 = a; i1 = idx; }
+        if (b < d2) { d2 = b; i2 = idx; }
+      });
+      const step = i1 <= i2 ? 1 : -1;
+      const chain = [];
+      for (let i = i1; step > 0 ? i <= i2 : i >= i2; i += step) {
+        chain.push(SHINKANSEN_CORRIDOR[i]);
+      }
+      const coords = [[stFrom.lat, stFrom.lng]];
+      chain.forEach(st => coords.push([st.lat, st.lng]));
+      coords.push([stTo.lat, stTo.lng]);
+      const midStations = chain.slice(1, -1);
+      let totalM = 0;
+      for (let i = 0; i < coords.length - 1; i++) {
+        totalM += haversine({ lat: coords[i][0], lng: coords[i][1] }, { lat: coords[i + 1][0], lng: coords[i + 1][1] });
+      }
+      return { coords, midStations, transfers: [], linesUsed: ["Tokaido-Sanyo Shinkansen"], distance: totalM };
+    }
+
+    async function computeRailwayTrackRoute(stFrom, stTo, modeKey) {
+      const cacheKey = `${modeKey}:${stFrom.lat.toFixed(4)},${stFrom.lng.toFixed(4)}->${stTo.lat.toFixed(4)},${stTo.lng.toFixed(4)}`;
+      if (railRouteCache[cacheKey]) return railRouteCache[cacheKey];
+
+      const directDist = haversine(stFrom, stTo);
+
+      if (modeKey === "shinkansen" || directDist > 65000) {
+        const res = computeShinkansenCorridorRoute(stFrom, stTo);
+        railRouteCache[cacheKey] = res;
+        return res;
+      }
+
+      const spanLat = Math.abs(stFrom.lat - stTo.lat);
+      const spanLng = Math.abs(stFrom.lng - stTo.lng);
+      const padLat = Math.max(0.025, spanLat * 0.35);
+      const padLng = Math.max(0.030, spanLng * 0.35);
+      const minLat = Math.min(stFrom.lat, stTo.lat) - padLat;
+      const maxLat = Math.max(stFrom.lat, stTo.lat) + padLat;
+      const minLng = Math.min(stFrom.lng, stTo.lng) - padLng;
+      const maxLng = Math.max(stFrom.lng, stTo.lng) + padLng;
 
       try {
-        const union = unique.map(c => `nwr["railway"="station"](around:2400,${c.lat},${c.lng});`).join("");
-        const query = `[out:json][timeout:8];(${union});out center;`;
+        // Esclude i binari Shinkansen (highspeed=yes) quando si viaggia in Metro/Treno locale!
+        const railFilter = directDist > 22000
+          ? `way["railway"~"rail|subway"]["highspeed"!="yes"]["service"!~"yard|siding|spur"]`
+          : `way["railway"~"rail|subway|light_rail|monorail"]["highspeed"!="yes"]["service"!~"yard|siding|spur"]`;
+        const query = `[out:json][timeout:10];(${railFilter}(${minLat},${minLng},${maxLat},${maxLng});node["railway"="station"](${minLat},${minLng},${maxLat},${maxLng}););out body;>;out skel qt;`;
+
         const controller = new AbortController();
-        const tid = setTimeout(() => controller.abort(), 5000);
+        const tid = setTimeout(() => controller.abort(), 7500);
         const resp = await fetch("https://overpass-api.de/api/interpreter?data=" + encodeURIComponent(query), { signal: controller.signal });
         clearTimeout(tid);
         const data = await resp.json();
-        const elements = (data.elements || []).map(el => {
-          const lat = el.lat ?? el.center?.lat;
-          const lng = el.lon ?? el.center?.lon;
-          const tags = el.tags || {};
-          const en = tags["name:en"] || tags["int_name"] || "";
-          const ja = tags.name || "";
-          const label = en && ja && en !== ja ? `${en} (${ja})` : (en || ja || "Stazione");
-          const net = [tags.operator, tags.network, tags.line].filter(Boolean).join(" / ");
-          return { name: label, lat, lng, net, shinkansen: /shinkansen|新幹線/i.test(net + label) };
-        }).filter(st => st.lat && st.lng && st.name !== "Stazione");
 
-        unique.forEach(c => {
-          const nearby = elements
-            .map(st => ({ ...st, dist: haversine({ lat: c.lat, lng: c.lng }, st) }))
-            .filter(st => st.dist <= 2600)
-            .sort((a, b) => a.dist - b.dist);
-          osmStationCache[c.key] = nearby;
-        });
-      } catch (e) {
-        unique.forEach(c => { if (!osmStationCache[c.key]) osmStationCache[c.key] = []; });
-      }
-    }
+        const nodeMap = new Map();
+        const stations = [];
+        const ways = [];
 
-    function getCandidateStations(pt, modeKey) {
-      const k = stationKey(pt.lat, pt.lng);
-      const fromOsm = osmStationCache[k] || [];
-      const fromDb = JAPAN_STATIONS_DB
-        .map(st => ({ ...st, dist: haversine(pt, st) }))
-        .filter(st => modeKey === "shinkansen" ? st.dist <= 25000 : st.dist <= 6000);
-
-      const combined = [...fromOsm, ...fromDb];
-      if (modeKey === "shinkansen") {
-        const hubs = combined.filter(s => s.shinkansen);
-        if (hubs.length > 0) return hubs.sort((a, b) => a.dist - b.dist).slice(0, 5);
-      }
-
-      const dedup = [];
-      combined.sort((a, b) => a.dist - b.dist).forEach(st => {
-        if (!dedup.some(d => haversine(d, st) < 120)) dedup.push(st);
-      });
-      return dedup.slice(0, 5);
-    }
-
-    function resolveTransitStations(fromStop, toStop, modeKey) {
-      const candsFrom = getCandidateStations(fromStop, modeKey);
-      const candsTo = getCandidateStations(toStop, modeKey);
-      if (candsFrom.length === 0 || candsTo.length === 0) return null;
-
-      const idxF = (fromStop.stationFromIdx || 0) % candsFrom.length;
-      let idxT = (fromStop.stationToIdx || 0) % candsTo.length;
-
-      const stFrom = candsFrom[idxF];
-      let stTo = candsTo[idxT];
-      if (stTo.name === stFrom.name && candsTo.length > 1) {
-        idxT = (idxT + 1) % candsTo.length;
-        stTo = candsTo[idxT];
-      }
-
-      const tokensF = (stFrom.net || "").toLowerCase().split(/[\s\/,;]+/).filter(w => w.length > 2);
-      const tokensT = (stTo.net || "").toLowerCase().split(/[\s\/,;]+/).filter(w => w.length > 2);
-      const shared = tokensF.filter(t => tokensT.includes(t));
-      const networkHint = shared.length > 0
-        ? `Linea/Rete in comune: ${shared.slice(0, 2).join(" / ").toUpperCase()}`
-        : (stFrom.net || stTo.net || "Metro / Treno Giappone");
-
-      return {
-        from: stFrom, to: stTo,
-        walkFromM: Math.round(stFrom.dist), walkToM: Math.round(stTo.dist),
-        walkFromMin: Math.max(1, Math.round((stFrom.dist / 1000) / 4.5 * 60)),
-        walkToMin: Math.max(1, Math.round((stTo.dist / 1000) / 4.5 * 60)),
-        networkHint,
-        hasAlternatives: candsFrom.length > 1 || candsTo.length > 1
-      };
-    }
-
-    function cycleLegStation(stopId, which) {
-      const s = trip.stops.find(x => x.id === stopId);
-      if (!s) return;
-      if (which === "from") s.stationFromIdx = (s.stationFromIdx || 0) + 1;
-      else s.stationToIdx = (s.stationToIdx || 0) + 1;
-      saveState();
-      updateMapMarkersAndRoutes();
-    }
-
-    function renderAll() {
-      if (!trip.days.some(d => d.id === activeMapDayId)) activeMapDayId = (trip.days[0] && trip.days[0].id) || null;
-      renderDaysBar();
-      renderDaysAccordions();
-      updateMapMarkersAndRoutes();
-      populateDaySelects();
-    }
-
-    function renderDaysBar() {
-      const bar = document.getElementById("daysBar");
-      let html = "";
-      trip.days.forEach((d, idx) => {
-        html += `<button class="day-pill ${activeMapDayId === d.id ? 'active' : ''}" onclick="selectDay('${d.id}')">
-          <span class="day-dot" style="background:${d.color}"></span> G${idx + 1}
-        </button>`;
-      });
-      html += `<button class="day-pill" onclick="addDay()">+ Giorno</button>`;
-      bar.innerHTML = html;
-    }
-
-    function selectDay(dayId) {
-      activeMapDayId = dayId;
-      const day = trip.days.find(d => d.id === dayId);
-      if (day) day.collapsed = false;
-      saveState();
-      renderAll();
-      fitMapToActiveDay();
-      const accEl = document.getElementById("acc-" + dayId);
-      if (accEl) accEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
-
-    function toggleDayAccordion(dayId) {
-      const day = trip.days.find(d => d.id === dayId);
-      if (!day) return;
-      day.collapsed = !day.collapsed;
-      if (!day.collapsed) activeMapDayId = day.id;
-      saveState();
-      renderAll();
-      if (!day.collapsed) fitMapToActiveDay();
-    }
-
-    function toggleAllAccordions() {
-      const anyOpen = trip.days.some(d => !d.collapsed);
-      trip.days.forEach(d => d.collapsed = anyOpen);
-      saveState();
-      renderDaysAccordions();
-    }
-
-    function showDayOnMap(dayId) {
-      activeMapDayId = dayId;
-      const day = trip.days.find(d => d.id === dayId);
-      if (day) day.collapsed = false;
-      saveState();
-      renderAll();
-      fitMapToActiveDay();
-    }
-
-    function addDay() {
-      const idx = trip.days.length + 1;
-      const newDay = { id: "d" + Date.now(), title: `Giorno ${idx}: Nuova Tappa in Giappone`, color: DAY_COLORS[(idx - 1) % DAY_COLORS.length], collapsed: false };
-      trip.days.push(newDay);
-      activeMapDayId = newDay.id;
-      saveState();
-      renderAll();
-    }
-
-    function renameDay(dayId, val) {
-      const d = trip.days.find(x => x.id === dayId);
-      if (d) { d.title = val; saveState(); renderDaysBar(); updateMapDayBanner(); populateDaySelects(); }
-    }
-
-    function deleteDay(dayId) {
-      if (!confirm("Eliminare questo giorno e le sue tappe?")) return;
-      trip.days = trip.days.filter(d => d.id !== dayId);
-      trip.stops = trip.stops.filter(s => s.dayId !== dayId);
-      activeMapDayId = (trip.days[0] && trip.days[0].id) || null;
-      saveState();
-      renderAll();
-      fitMapToActiveDay();
-    }
-
-    function renderDaysAccordions() {
-      const container = document.getElementById("daysAccordionList");
-      let html = "";
-
-      trip.days.forEach((day) => {
-        const dayStops = trip.stops.filter(s => s.dayId === day.id);
-        const isOnMap = activeMapDayId === day.id;
-
-        html += `
-          <div id="acc-${day.id}" class="day-accordion ${day.collapsed ? 'collapsed' : ''} ${isOnMap ? 'on-map' : ''}">
-            <div class="day-acc-header" onclick="toggleDayAccordion('${day.id}')">
-              <div class="day-acc-left">
-                <span class="day-chevron">▼</span>
-                <span class="day-dot" style="background:${day.color}"></span>
-                <input class="day-title-edit" value="${escapeHtml(day.title)}" onclick="event.stopPropagation()" onchange="renameDay('${day.id}', this.value)" />
-              </div>
-              <div class="day-acc-right" onclick="event.stopPropagation()">
-                <span class="day-count-badge">${dayStops.length} tappe</span>
-                ${isOnMap
-                  ? `<span class="map-active-badge">🗺️ Sulla mappa</span>`
-                  : `<button class="btn btn-sm" onclick="showDayOnMap('${day.id}')">🗺️ Vedi</button>`}
-              </div>
-            </div>
-
-            <div class="day-acc-body">
-              <div class="day-controls-bar">
-                <span id="summary-${day.id}">${dayStops.length > 1 ? 'Calcolo spostamenti...' : dayStops.length + ' tappa'}</span>
-                <div style="display:flex; gap:5px;">
-                  <button class="btn btn-sm btn-primary" onclick="openNewStopModal(null, null, '${day.id}')">+ Tappa</button>
-                  <button class="btn btn-sm" onclick="optimizeDayOrder('${day.id}')">⚡ Ottimizza</button>
-                  ${trip.days.length > 1 ? `<button class="btn btn-sm btn-danger" onclick="deleteDay('${day.id}')">🗑️</button>` : ''}
-                </div>
-              </div>
-
-              ${dayStops.length === 0 ? `<div style="font-size:12px; color:var(--text-muted); padding:10px; border:1px dashed var(--border); border-radius:10px;">Nessuna tappa. Clicca <strong>+ Tappa</strong> o esplora sulla mappa!</div>` : ''}
-
-              ${dayStops.map((s, idx) => {
-                const thumbContent = s.photo
-                  ? `<img src="${escapeHtml(s.photo)}" alt="${escapeHtml(s.name)}" onerror="this.parentElement.innerHTML='${s.icon || '📍'}'">`
-                  : `${s.icon || '📍'}`;
-
-                const cardHtml = `
-                  <div class="stop-card" onclick="focusStop('${s.id}')">
-                    <div class="stop-thumb">${thumbContent}</div>
-                    <div class="stop-body">
-                      <div class="stop-top">
-                        <span class="stop-badge" style="background:${s.color || day.color}">${idx + 1}</span>
-                        <div class="stop-title">${s.icon || ''} ${escapeHtml(s.name)}</div>
-                      </div>
-                      <div class="stop-sub">
-                        <span>${escapeHtml(s.category)}</span>
-                        ${s.time ? `<span>🕒 ${escapeHtml(s.time)}</span>` : ''}
-                      </div>
-                      <div class="stop-desc">${escapeHtml(s.description || 'Nessuna descrizione.')}</div>
-                      <div class="stop-actions" onclick="event.stopPropagation()">
-                        <button class="icon-btn" onclick="moveStop('${s.id}', -1)">↑</button>
-                        <button class="icon-btn" onclick="moveStop('${s.id}', 1)">↓</button>
-                        <button class="icon-btn" onclick="openEditStopModal('${s.id}')">✏️ Modifica</button>
-                        <button class="icon-btn" onclick="deleteStop('${s.id}')">🗑️</button>
-                      </div>
-                    </div>
-                  </div>`;
-
-                let legHtml = "";
-                if (idx < dayStops.length - 1) {
-                  const nextStop = dayStops[idx + 1];
-                  const modeKey = s.transportToNext || "foot";
-                  const modeCfg = TRANSPORT_MODES[modeKey] || TRANSPORT_MODES.foot;
-                  const est = estimateLeg(s, nextStop, modeKey);
-                  const optionsHtml = Object.entries(TRANSPORT_MODES).map(([k, cfg]) =>
-                    `<option value="${k}" ${k === modeKey ? 'selected' : ''}>${cfg.label}</option>`
-                  ).join("");
-
-                  const showStationBox = modeKey === "metro" || modeKey === "shinkansen";
-
-                  legHtml = `
-                    <div class="leg-connector" style="border-left-color:${modeCfg.color}">
-                      <div class="leg-row">
-                        <div style="display:flex; align-items:center; gap:6px;">
-                          <span class="leg-color-dot" style="background:${modeCfg.color}"></span>
-                          <select class="leg-select" onchange="changeStopTransport('${s.id}', this.value)">${optionsHtml}</select>
-                        </div>
-                        <span class="leg-meta" id="leg-meta-${s.id}">${est.km} km • ~${est.timeText}</span>
-                      </div>
-                      ${showStationBox ? `<div class="station-box" id="leg-stations-${s.id}">⏳ Cerco le stazioni più vicine...</div>` : ''}
-                      <input class="leg-note-input" value="${escapeHtml(s.transportNote || '')}" placeholder="Aggiungi linea o dettaglio (es. Linea Ginza)..." onchange="changeStopTransportNote('${s.id}', this.value)" />
-                    </div>`;
-                }
-                return cardHtml + legHtml;
-              }).join("")}
-            </div>
-          </div>`;
-      });
-
-      container.innerHTML = html;
-      trip.days.forEach(d => {
-        const stops = trip.stops.filter(s => s.dayId === d.id);
-        for (let i = 0; i < stops.length - 1; i++) {
-          updateStationBoxUI(stops[i], stops[i + 1]);
-        }
-      });
-    }
-
-    function updateStationBoxUI(fromStop, toStop) {
-      const box = document.getElementById("leg-stations-" + fromStop.id);
-      if (!box) return;
-      const modeKey = fromStop.transportToNext || "foot";
-      if (modeKey !== "metro" && modeKey !== "shinkansen") return;
-
-      const info = resolveTransitStations(fromStop, toStop, modeKey);
-      if (!info) {
-        box.innerHTML = `<span style="color:var(--text-muted)">Nessuna stazione trovata nel raggio vicino.</span>`;
-        return;
-      }
-
-      box.innerHTML = `
-        <div class="station-row">
-          <span>🚉 Vai a: <span class="station-name">${escapeHtml(info.from.name)}</span></span>
-          <span class="station-walk">🚶 ${info.walkFromM}m (~${info.walkFromMin} min)</span>
-        </div>
-        <div class="station-row">
-          <span>🏁 Scendi a: <span class="station-name">${escapeHtml(info.to.name)}</span></span>
-          <span class="station-walk">🚶 ${info.walkToM}m (~${info.walkToMin} min)</span>
-        </div>
-        <div class="station-net">
-          <span>🚆 ${escapeHtml(info.networkHint)}</span>
-          ${info.hasAlternatives ? `<span style="display:flex; gap:4px;">
-            <button class="icon-btn" onclick="cycleLegStation('${fromStop.id}','from')" title="Cambia stazione di partenza">🔄 Part.</button>
-            <button class="icon-btn" onclick="cycleLegStation('${fromStop.id}','to')" title="Cambia stazione di arrivo">🔄 Arr.</button>
-          </span>` : ''}
-        </div>`;
-    }
-
-    function changeStopTransport(stopId, modeKey) {
-      const s = trip.stops.find(x => x.id === stopId);
-      if (!s) return;
-      s.transportToNext = modeKey;
-      saveState();
-      renderDaysAccordions();
-      updateMapMarkersAndRoutes();
-    }
-
-    function changeStopTransportNote(stopId, note) {
-      const s = trip.stops.find(x => x.id === stopId);
-      if (!s) return;
-      s.transportNote = note;
-      saveState();
-      updateMapMarkersAndRoutes();
-    }
-
-    function estimateLeg(a, b, modeKey) {
-      const distMeters = haversine(a, b);
-      const cfg = TRANSPORT_MODES[modeKey] || TRANSPORT_MODES.foot;
-      const kmNum = distMeters / 1000;
-      const mins = Math.max(1, Math.round((kmNum / cfg.speedKmh) * 60));
-      return { meters: distMeters, km: kmNum.toFixed(1), mins, timeText: mins >= 60 ? `${Math.floor(mins / 60)}h ${mins % 60}m` : `${mins} min` };
-    }
-
-    function moveStop(stopId, dir) {
-      const stop = trip.stops.find(s => s.id === stopId);
-      if (!stop) return;
-      const sameDayIndices = trip.stops.map((s, i) => s.dayId === stop.dayId ? i : -1).filter(i => i !== -1);
-      const pos = sameDayIndices.indexOf(trip.stops.indexOf(stop));
-      const targetPos = pos + dir;
-      if (targetPos < 0 || targetPos >= sameDayIndices.length) return;
-      const idxA = sameDayIndices[pos], idxB = sameDayIndices[targetPos];
-      [trip.stops[idxA], trip.stops[idxB]] = [trip.stops[idxB], trip.stops[idxA]];
-      saveState();
-      renderAll();
-    }
-
-    function deleteStop(stopId) {
-      trip.stops = trip.stops.filter(s => s.id !== stopId);
-      if (map) map.closePopup();
-      saveState();
-      renderAll();
-    }
-
-    function deleteStopFromMap(stopId) {
-      if (!confirm("Eliminare questo segnaposto dalla mappa?")) return;
-      deleteStop(stopId);
-    }
-
-    function focusStop(stopId) {
-      const s = trip.stops.find(x => x.id === stopId);
-      if (!s || !map) return;
-      if (activeMapDayId !== s.dayId) {
-        activeMapDayId = s.dayId;
-        renderDaysBar();
-        renderDaysAccordions();
-        updateMapMarkersAndRoutes().then(() => openStopPopupOnMap(s));
-      } else {
-        openStopPopupOnMap(s);
-      }
-      if (window.innerWidth <= 860) toggleMobileView(true);
-    }
-
-    function openStopPopupOnMap(s) {
-      map.flyTo([s.lat, s.lng], 15, { duration: 0.7 });
-      setTimeout(() => {
-        markersLayer.eachLayer(layer => { if (layer.options.stopId === s.id) layer.openPopup(); });
-      }, 200);
-    }
-
-    function fitMapToActiveDay() {
-      if (!map || !activeMapDayId) return;
-      const dayStops = trip.stops.filter(s => s.dayId === activeMapDayId);
-      if (dayStops.length === 0) return;
-      const bounds = L.latLngBounds(dayStops.map(s => [s.lat, s.lng]));
-      map.fitBounds(bounds, { padding: [55, 55], maxZoom: 14 });
-    }
-
-    function updateMapDayBanner() {
-      const banner = document.getElementById("mapDayBanner");
-      const day = trip.days.find(d => d.id === activeMapDayId);
-      if (!day || !banner) return;
-      const idx = trip.days.indexOf(day) + 1;
-      banner.innerHTML = `<span class="day-dot" style="background:${day.color}"></span><span>Giorno ${idx}: ${escapeHtml(day.title.replace(/^Giorno \d+:\s*/i, ''))}</span>`;
-    }
-
-    async function updateMapMarkersAndRoutes() {
-      if (!map) return;
-      markersLayer.clearLayers();
-      routesLayer.clearLayers();
-      stationsLayer.clearLayers();
-      updateMapDayBanner();
-
-      const day = trip.days.find(d => d.id === activeMapDayId);
-      if (!day) return;
-      const dayStops = trip.stops.filter(s => s.dayId === day.id);
-
-      dayStops.forEach((s, idx) => {
-        const pinColor = s.color || day.color;
-        const icon = L.divIcon({
-          className: "",
-          html: `<div class="custom-pin" style="background:${pinColor}"><div class="custom-pin-inner">${idx + 1}</div></div>`,
-          iconSize: [34, 34], iconAnchor: [17, 34], popupAnchor: [0, -32]
-        });
-
-        const marker = L.marker([s.lat, s.lng], { icon, stopId: s.id, draggable: true }).addTo(markersLayer);
-
-        marker.on("dragend", (evt) => {
-          const pos = evt.target.getLatLng();
-          s.lat = Number(pos.lat.toFixed(6));
-          s.lng = Number(pos.lng.toFixed(6));
-          s.stationFromIdx = 0;
-          s.stationToIdx = 0;
-          saveState();
-          renderDaysAccordions();
-          updateMapMarkersAndRoutes();
-        });
-
-        const photoHtml = s.photo ? `<img class="popup-img" src="${escapeHtml(s.photo)}" onerror="this.style.display='none'">` : "";
-        marker.bindPopup(`
-          ${photoHtml}
-          <div class="popup-body">
-            <div class="popup-title">${s.icon || '📍'} ${escapeHtml(s.name)}</div>
-            <div style="font-size:11px; color:${pinColor}; font-weight:700; margin-bottom:4px;">${escapeHtml(day.title)} ${s.time ? '• ' + s.time : ''}</div>
-            <div class="popup-desc">${escapeHtml(s.description || '')}</div>
-            <div style="font-size:10.5px; color:var(--text-muted); margin-bottom:8px;">✋ Trascina il pin per spostarlo sulla mappa</div>
-            <div style="display:flex; gap:5px; flex-wrap:wrap;">
-              <button class="btn btn-sm btn-primary" onclick="openEditStopModal('${s.id}')">✏️ Modifica</button>
-              <button class="btn btn-sm btn-danger" onclick="deleteStopFromMap('${s.id}')">🗑️ Elimina</button>
-              <a class="btn btn-sm" target="_blank" href="https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lng}">↗️ Maps</a>
-            </div>
-          </div>`);
-      });
-
-      await prefetchStationsForDay(dayStops);
-
-      let totalDist = 0, totalSec = 0;
-      const drawnStations = new Set();
-
-      for (let i = 0; i < dayStops.length - 1; i++) {
-        const fromStop = dayStops[i], toStop = dayStops[i + 1];
-        const modeKey = fromStop.transportToNext || "foot";
-
-        if (modeKey === "metro" || modeKey === "shinkansen") {
-          updateStationBoxUI(fromStop, toStop);
-          const stInfo = resolveTransitStations(fromStop, toStop, modeKey);
-          if (stInfo) {
-            L.polyline([[fromStop.lat, fromStop.lng], [stInfo.from.lat, stInfo.from.lng]], {
-              color: TRANSPORT_MODES.foot.color, weight: 3.5, dashArray: "3, 6", opacity: 0.9
-            }).addTo(routesLayer).bindTooltip(`🚶 A piedi fino a ${stInfo.from.name} (${stInfo.walkFromM}m)`, { sticky: true });
-
-            const cfg = TRANSPORT_MODES[modeKey];
-            const transitDist = haversine(stInfo.from, stInfo.to);
-            const transitMins = Math.max(2, Math.round((transitDist / 1000) / cfg.speedKmh * 60));
-            L.polyline([[stInfo.from.lat, stInfo.from.lng], [stInfo.to.lat, stInfo.to.lng]], {
-              color: cfg.color, weight: cfg.weight, dashArray: cfg.dash, opacity: 0.95
-            }).addTo(routesLayer).bindTooltip(`${cfg.label}: ${stInfo.from.name} → ${stInfo.to.name} (~${transitMins} min)`, { sticky: true });
-
-            L.polyline([[stInfo.to.lat, stInfo.to.lng], [toStop.lat, toStop.lng]], {
-              color: TRANSPORT_MODES.foot.color, weight: 3.5, dashArray: "3, 6", opacity: 0.9
-            }).addTo(routesLayer).bindTooltip(`🚶 A piedi da ${stInfo.to.name} (${stInfo.walkToM}m)`, { sticky: true });
-
-            [
-              { st: stInfo.from, role: "🚉 Partenza per " + toStop.name, walk: `${stInfo.walkFromM}m a piedi da ${fromStop.name}` },
-              { st: stInfo.to,   role: "🏁 Arrivo per " + toStop.name,   walk: `${stInfo.walkToM}m a piedi fino a ${toStop.name}` }
-            ].forEach(item => {
-              const sk = `${item.st.lat.toFixed(4)},${item.st.lng.toFixed(4)}`;
-              if (!drawnStations.has(sk)) {
-                drawnStations.add(sk);
-                const sIcon = L.divIcon({
-                  className: "",
-                  html: `<div class="station-pin" style="border-color:${cfg.color}">🚉</div>`,
-                  iconSize: [24, 24], iconAnchor: [12, 12]
-                });
-                L.marker([item.st.lat, item.st.lng], { icon: sIcon })
-                  .addTo(stationsLayer)
-                  .bindPopup(`<div class="popup-body"><div class="popup-title">🚉 ${escapeHtml(item.st.name)}</div><div style="font-size:11.5px; color:${cfg.color}; font-weight:700; margin-bottom:4px;">${escapeHtml(item.role)}</div><div class="popup-desc">${escapeHtml(item.walk)}<br>🚆 ${escapeHtml(item.st.net || cfg.short)}</div></div>`);
-              }
-            });
-
-            const legDist = stInfo.from.dist + transitDist + stInfo.to.dist;
-            const legSec = (stInfo.walkFromMin + transitMins + stInfo.walkToMin) * 60;
-            totalDist += legDist;
-            totalSec += legSec;
-
-            const legMetaEl = document.getElementById("leg-meta-" + fromStop.id);
-            if (legMetaEl) {
-              const km = (legDist / 1000).toFixed(1);
-              const mins = Math.round(legSec / 60);
-              const tStr = mins >= 60 ? `${Math.floor(mins / 60)}h ${mins % 60}m` : `${mins} min`;
-              legMetaEl.textContent = `${km} km • ~${tStr}`;
+        (data.elements || []).forEach(el => {
+          if (el.type === "node") {
+            const pt = { id: el.id, lat: el.lat, lng: el.lon };
+            nodeMap.set(el.id, pt);
+            if (el.tags && el.tags.railway === "station") {
+              const en = el.tags["name:en"] || el.tags["int_name"] || "";
+              const ja = el.tags.name || "";
+              const label = en && ja && en !== ja ? `${en} (${ja})` : (en || ja || "");
+              if (label) stations.push({ id: "st_" + el.id, name: label, lat: el.lat, lng: el.lon });
             }
-            continue;
+          } else if (el.type === "way" && el.nodes && el.nodes.length >= 2) {
+            const t = el.tags || {};
+            const lineLabel = t["name:en"] || t["int_name"] || t.name || t.operator || "";
+            ways.push({ nodes: el.nodes, line: lineLabel });
           }
-        }
-
-        const res = await drawSegmentRoute(fromStop, toStop, modeKey);
-        totalDist += res.distance;
-        totalSec += res.duration;
-
-        const legMetaEl = document.getElementById("leg-meta-" + fromStop.id);
-        if (legMetaEl) {
-          const km = (res.distance / 1000).toFixed(1);
-          const mins = Math.max(1, Math.round(res.duration / 60));
-          const tStr = mins >= 60 ? `${Math.floor(mins / 60)}h ${mins % 60}m` : `${mins} min`;
-          legMetaEl.textContent = `${km} km • ~${tStr}`;
-        }
-      }
-
-      const summaryEl = document.getElementById("summary-" + day.id);
-      if (summaryEl) {
-        if (dayStops.length < 2) summaryEl.textContent = `${dayStops.length} tappa`;
-        else {
-          const km = (totalDist / 1000).toFixed(1);
-          const mins = Math.round(totalSec / 60);
-          const tStr = mins >= 60 ? `${Math.floor(mins / 60)}h ${mins % 60}m` : `${mins} min`;
-          summaryEl.textContent = `📏 ${km} km • ⏱️ ~${tStr}`;
-        }
-      }
-    }
-
-    async function drawSegmentRoute(fromStop, toStop, modeKey) {
-      const cfg = TRANSPORT_MODES[modeKey] || TRANSPORT_MODES.foot;
-      const cacheKey = `${modeKey}:${fromStop.lat.toFixed(4)},${fromStop.lng.toFixed(4)}->${toStop.lat.toFixed(4)},${toStop.lng.toFixed(4)}`;
-      const tooltipText = `${cfg.label}${fromStop.transportNote ? ' (' + escapeHtml(fromStop.transportNote) + ')' : ''}`;
-      const lineOpts = { color: cfg.color, weight: cfg.weight || 4.5, dashArray: cfg.dash || null, opacity: 0.9 };
-
-      if (!cfg.osrm) {
-        const latlngs = [[fromStop.lat, fromStop.lng], [toStop.lat, toStop.lng]];
-        const est = estimateLeg(fromStop, toStop, modeKey);
-        const poly = L.polyline(latlngs, lineOpts).addTo(routesLayer);
-        poly.bindTooltip(`${tooltipText} • ${est.km} km (~${est.timeText})`, { sticky: true });
-        return { distance: est.meters, duration: est.mins * 60 };
-      }
-
-      if (routeCache[cacheKey]) {
-        const c = routeCache[cacheKey];
-        const poly = L.polyline(c.coords, lineOpts).addTo(routesLayer);
-        const mins = Math.max(1, Math.round(c.duration / 60));
-        poly.bindTooltip(`${tooltipText} • ${(c.distance/1000).toFixed(1)} km (~${mins} min)`, { sticky: true });
-        return { distance: c.distance, duration: c.duration };
-      }
-
-      try {
-        const coordStr = `${fromStop.lng},${fromStop.lat};${toStop.lng},${toStop.lat}`;
-        const controller = new AbortController();
-        const tid = setTimeout(() => controller.abort(), 4500);
-        const resp = await fetch(`https://router.project-osrm.org/route/v1/${cfg.osrm}/${coordStr}?overview=full&geometries=geojson`, { signal: controller.signal });
-        clearTimeout(tid);
-        const data = await resp.json();
-
-        if (data.code === "Ok" && data.routes && data.routes[0]) {
-          const r = data.routes[0];
-          const latlngs = r.geometry.coordinates.map(c => [c[1], c[0]]);
-          const adjDuration = modeKey === "bus" ? r.duration * 1.35 : r.duration;
-          routeCache[cacheKey] = { coords: latlngs, distance: r.distance, duration: adjDuration };
-          const poly = L.polyline(latlngs, lineOpts).addTo(routesLayer);
-          const mins = Math.max(1, Math.round(adjDuration / 60));
-          poly.bindTooltip(`${tooltipText} • ${(r.distance/1000).toFixed(1)} km (~${mins} min)`, { sticky: true });
-          return { distance: r.distance, duration: adjDuration };
-        }
-      } catch (e) {}
-
-      const est = estimateLeg(fromStop, toStop, modeKey);
-      const poly = L.polyline([[fromStop.lat, fromStop.lng], [toStop.lat, toStop.lng]], { color: cfg.color, weight: 4, dashArray: "6, 6", opacity: 0.85 }).addTo(routesLayer);
-      poly.bindTooltip(`${tooltipText} • ${est.km} km (~${est.timeText})`, { sticky: true });
-      return { distance: est.meters, duration: est.mins * 60 };
-    }
-
-    function haversine(a, b) {
-      const R = 6371000, rad = Math.PI / 180;
-      const dLat = (b.lat - a.lat) * rad, dLon = (b.lng - a.lng) * rad;
-      const x = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLon / 2) ** 2;
-      return 2 * R * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
-    }
-
-    function optimizeDayOrder(dayId) {
-      const dayStops = trip.stops.filter(s => s.dayId === dayId);
-      if (dayStops.length < 3) return alert("Servono almeno 3 tappe nel giorno per ottimizzare.");
-      const remaining = [...dayStops];
-      const ordered = [remaining.shift()];
-      while (remaining.length > 0) {
-        const last = ordered[ordered.length - 1];
-        let bestIdx = 0, bestDist = Infinity;
-        remaining.forEach((cand, i) => { const d = haversine(last, cand); if (d < bestDist) { bestDist = d; bestIdx = i; } });
-        ordered.push(remaining.splice(bestIdx, 1)[0]);
-      }
-      trip.stops = [...trip.stops.filter(s => s.dayId !== dayId), ...ordered];
-      saveState();
-      renderAll();
-    }
-
-    window._lastSearchResults = [];
-
-    async function searchPhoton() {
-      const q = document.getElementById("searchInput").value.trim();
-      if (!q) return;
-      const status = document.getElementById("searchStatus");
-      const box = document.getElementById("searchResults");
-      status.textContent = "⏳ Ricerca in corso in Giappone...";
-      box.innerHTML = "";
-      try {
-        const c = map ? map.getCenter() : { lat: 35.68, lng: 139.76 };
-        const resp = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q + " Japan")}&lat=${c.lat}&lon=${c.lng}&limit=10`);
-        const data = await resp.json();
-        const feats = data.features || [];
-        status.textContent = feats.length ? `Trovati ${feats.length} risultati:` : "Nessun risultato trovato.";
-        renderSearchResults(feats.map(f => ({
-          name: f.properties.name || f.properties.street || q,
-          sub: [f.properties.city || f.properties.state, f.properties.osm_value].filter(Boolean).join(" • "),
-          lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0],
-          cat: guessCategory(f.properties.osm_key, f.properties.osm_value)
-        })));
-      } catch (e) { status.textContent = "Errore nella ricerca. Riprova tra poco."; }
-    }
-
-    async function searchNearbyOSM(type) {
-      const c = map ? map.getCenter() : { lat: 35.68, lng: 139.76 };
-      const status = document.getElementById("searchStatus");
-      const box = document.getElementById("searchResults");
-      status.textContent = "⏳ Scansione OpenStreetMap attorno alla mappa...";
-      box.innerHTML = "";
-
-      let tagFilter = `node["amenity"="restaurant"](around:1800,${c.lat},${c.lng});`;
-      if (type === "temple") tagFilter = `node["amenity"="place_of_worship"](around:2200,${c.lat},${c.lng});`;
-      if (type === "cafe") tagFilter = `node["amenity"="cafe"](around:1800,${c.lat},${c.lng});`;
-      if (type === "hotel") tagFilter = `node["tourism"="hotel"](around:2200,${c.lat},${c.lng});`;
-      if (type === "attraction") tagFilter = `node["tourism"="attraction"](around:2500,${c.lat},${c.lng});`;
-
-      try {
-        const resp = await fetch("https://overpass-api.de/api/interpreter?data=" + encodeURIComponent(`[out:json][timeout:10];(${tagFilter});out body 15;`));
-        const data = await resp.json();
-        const items = (data.elements || []).filter(el => el.tags && (el.tags.name || el.tags["name:en"])).map(el => ({
-          name: el.tags["name:en"] || el.tags.name,
-          sub: el.tags.cuisine ? `Cucina: ${el.tags.cuisine}` : (el.tags.tourism || el.tags.amenity || "Giappone"),
-          lat: el.lat, lng: el.lon,
-          cat: type === "restaurant" || type === "cafe" ? "Ristorante" : (type === "hotel" ? "Hotel" : "Attrazione")
-        }));
-        status.textContent = items.length ? `Trovati ${items.length} luoghi vicino al centro mappa:` : "Nessun luogo qui: sposta la mappa su Tokyo, Kyoto o Osaka!";
-        renderSearchResults(items);
-      } catch (e) { status.textContent = "Server Overpass occupato: riprova tra poco."; }
-    }
-
-    function renderSearchResults(items) {
-      window._lastSearchResults = items;
-      document.getElementById("searchResults").innerHTML = items.map((it, idx) => `
-        <div class="result-item">
-          <div style="min-width:0;">
-            <div style="font-weight:700; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(it.name)}</div>
-            <div style="font-size:11px; color:var(--text-muted);">${escapeHtml(it.sub || 'Giappone')}</div>
-          </div>
-          <div style="display:flex; gap:5px; flex-shrink:0;">
-            <button class="btn btn-sm" onclick="previewResult(${idx})">👁️</button>
-            <button class="btn btn-sm btn-primary" onclick="addSearchResultByIdx(${idx})">+ Aggiungi</button>
-          </div>
-        </div>`).join("");
-    }
-
-    function previewResult(idx) {
-      const it = window._lastSearchResults[idx];
-      if (!it || !map) return;
-      if (window.innerWidth <= 860) toggleMobileView(true);
-      map.flyTo([it.lat, it.lng], 15);
-    }
-
-    async function addSearchResultByIdx(idx) {
-      const item = window._lastSearchResults[idx];
-      if (!item) return;
-      const day = trip.days.find(d => d.id === activeMapDayId) || trip.days[0];
-      day.collapsed = false;
-      const iconMap = { Ristorante: "🍜", Hotel: "🏨", Attrazione: "⛩️" };
-      const newStop = {
-        id: "s" + Date.now(), dayId: day.id, name: item.name, category: item.cat || "Attrazione",
-        icon: iconMap[item.cat] || "📍", color: day.color, time: "", lat: item.lat, lng: item.lng,
-        description: item.sub || "Aggiunto dalla ricerca mappa.", photo: "", transportToNext: "foot", transportNote: ""
-      };
-      trip.stops.push(newStop);
-      saveState();
-      renderAll();
-      if (map) map.flyTo([item.lat, item.lng], 15);
-      enrichSingleStopFromWiki(newStop);
-    }
-
-    function guessCategory(key, val) {
-      if (val === "restaurant" || val === "cafe" || val === "fast_food") return "Ristorante";
-      if (val === "hotel" || val === "hostel") return "Hotel";
-      if (key === "railway" || val === "station") return "Trasporto";
-      return "Attrazione";
-    }
-
-    async function hydrateDefaultPhotos() {
-      const needPhoto = trip.stops.filter(s => !s.photo && s.wikiTitle);
-      if (needPhoto.length === 0) return;
-      try {
-        const titles = needPhoto.map(s => s.wikiTitle).join("|");
-        const resp = await fetch(`https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(titles)}&prop=pageimages&pithumbsize=500&format=json&origin=*`);
-        const data = await resp.json();
-        const pages = Object.values((data.query && data.query.pages) || {});
-        let updated = false;
-        needPhoto.forEach(s => {
-          const match = pages.find(p => p.title && p.title.toLowerCase().includes(s.wikiTitle.split(" ")[0].toLowerCase()) && p.thumbnail);
-          if (match) { s.photo = match.thumbnail.source; updated = true; }
         });
-        if (updated) { saveState(); renderDaysAccordions(); updateMapMarkersAndRoutes(); }
-      } catch (e) {}
-    }
 
-    async function fetchWikiInfo(query) {
-      for (const lang of ["it", "en"]) {
-        try {
-          const resp = await fetch(`https://${lang}.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(query)}&gsrlimit=1&prop=pageimages|extracts&pithumbsize=600&exintro=1&explaintext=1&exsentences=2&format=json&origin=*`);
-          const data = await resp.json();
-          const pages = Object.values((data.query && data.query.pages) || {});
-          if (pages.length > 0) return { photo: pages[0].thumbnail ? pages[0].thumbnail.source : "", desc: pages[0].extract || "" };
-        } catch (e) {}
-      }
-      return { photo: "", desc: "" };
-    }
-
-    async function enrichSingleStopFromWiki(stop) {
-      const info = await fetchWikiInfo(stop.name);
-      if (info.photo || info.desc) {
-        if (info.photo) stop.photo = info.photo;
-        if (info.desc) stop.description = info.desc;
-        saveState(); renderDaysAccordions(); updateMapMarkersAndRoutes();
-      }
-    }
-
-    async function autoFetchWikipedia() {
-      const name = document.getElementById("stopName").value.trim();
-      if (!name) return alert("Inserisci prima il nome del luogo!");
-      const info = await fetchWikiInfo(name);
-      if (info.photo) document.getElementById("stopPhoto").value = info.photo;
-      if (info.desc) document.getElementById("stopDesc").value = info.desc;
-      if (!info.photo && !info.desc) alert("Nessuna voce trovata su Wikipedia.");
-    }
-
-    const JAPAN_AI_DB = {
-      Tokyo: [
-        { name: "TeamLab Planets TOKYO", mood: "pop", cat: "Attrazione", icon: "✨", lat: 35.6491, lng: 139.7897, desc: "Museo d'arte digitale immersivo tra luci e specchi.", transport: "metro" },
-        { name: "Akihabara Electric Town", mood: "pop", cat: "Shopping", icon: "🎮", lat: 35.6984, lng: 139.7731, desc: "Il paradiso di anime, manga e retro-gaming.", transport: "metro" },
-        { name: "Tsukiji Outer Market", mood: "food", cat: "Ristorante", icon: "🍣", lat: 35.6655, lng: 139.7707, desc: "Mercato famoso per sushi freschissimo e street food.", transport: "metro" },
-        { name: "Roppongi Hills Mori Tower", mood: "culture", cat: "Attrazione", icon: "🏙️", lat: 35.6605, lng: 139.7292, desc: "Terrazza panoramica con vista sulla Tokyo Tower.", transport: "metro" },
-        { name: "Giardino Nazionale Shinjuku Gyoen", mood: "nature", cat: "Natura", icon: "🌸", lat: 35.6852, lng: 139.7101, desc: "Uno dei parchi più curati e belli di Tokyo.", transport: "foot" }
-      ],
-      Kyoto: [
-        { name: "Bosco di Bambù di Arashiyama", mood: "nature", cat: "Natura", icon: "🎋", lat: 35.0168, lng: 135.6713, desc: "Sentiero incantato tra altissime canne di bambù.", transport: "metro" },
-        { name: "Kinkaku-ji (Padiglione d'Oro)", mood: "culture", cat: "Attrazione", icon: "🏯", lat: 35.0394, lng: 135.7292, desc: "Tempio zen ricoperto di foglie d'oro.", transport: "bus" },
-        { name: "Quartiere Pontocho", mood: "food", cat: "Ristorante", icon: "🏮", lat: 35.0061, lng: 135.7711, desc: "Vicolo tradizionale sul fiume ideale per cene tipiche.", transport: "foot" },
-        { name: "Sentiero del Filosofo", mood: "nature", cat: "Natura", icon: "🌸", lat: 35.0268, lng: 135.7955, desc: "Passeggiata panoramica lungo il canale dei ciliegi.", transport: "bus" }
-      ],
-      Osaka: [
-        { name: "Mercato Kuromon Ichiba", mood: "food", cat: "Ristorante", icon: "🦀", lat: 34.6654, lng: 135.5062, desc: "Mercato celebre per pesce alla griglia e wagyu.", transport: "metro" },
-        { name: "Shinsekai & Tsutenkaku", mood: "pop", cat: "Attrazione", icon: "🎡", lat: 34.6525, lng: 135.5063, desc: "Quartiere retrò famoso per i kushikatsu.", transport: "metro" },
-        { name: "Umeda Sky Building", mood: "culture", cat: "Attrazione", icon: "🏙️", lat: 34.7053, lng: 135.4896, desc: "Grattacielo con osservatorio sospeso a 360°.", transport: "metro" }
-      ],
-      Nara: [
-        { name: "Tempio Todai-ji", mood: "culture", cat: "Attrazione", icon: "🏯", lat: 34.6890, lng: 135.8398, desc: "Ospita il Grande Buddha di bronzo.", transport: "foot" },
-        { name: "Santuario Kasuga Taisha", mood: "nature", cat: "Attrazione", icon: "🏮", lat: 34.6814, lng: 135.8484, desc: "Santuario immerso nel bosco con 3.000 lanterne.", transport: "foot" }
-      ],
-      Hakone: [
-        { name: "Hakone Open-Air Museum", mood: "culture", cat: "Attrazione", icon: "🎨", lat: 35.2449, lng: 139.0513, desc: "Museo di sculture all'aperto tra le montagne.", transport: "bus" },
-        { name: "Owakudani (Valle Vulcanica)", mood: "nature", cat: "Natura", icon: "🌋", lat: 35.2442, lng: 139.0195, desc: "Valle geotermica con fumarole e uova nere.", transport: "bus" }
-      ],
-      Kamakura: [
-        { name: "Grande Buddha di Kamakura (Kotoku-in)", mood: "culture", cat: "Attrazione", icon: "🗿", lat: 35.3167, lng: 139.5357, desc: "Statua monumentale in bronzo all'aperto.", transport: "metro" },
-        { name: "Komachi-dori", mood: "food", cat: "Ristorante", icon: "🍡", lat: 35.3204, lng: 139.5517, desc: "Via pedonale piena di street food e matcha.", transport: "foot" }
-      ],
-      Hiroshima: [
-        { name: "Parco Memoriale della Pace & Genbaku Dome", mood: "culture", cat: "Attrazione", icon: "🕊️", lat: 34.3955, lng: 132.4536, desc: "Luogo patrimonio UNESCO dedicato alla pace.", transport: "ferry" },
-        { name: "Santuario di Itsukushima (Miyajima)", mood: "nature", cat: "Attrazione", icon: "⛩️", lat: 34.2960, lng: 132.3198, desc: "Il celebre torii rosso sull'acqua.", transport: "ferry" }
-      ]
-    };
-
-    async function generateLocalAIStops() {
-      const city = document.getElementById("aiCity").value;
-      const mood = document.getElementById("aiMood").value;
-      const dayId = document.getElementById("aiTargetDay").value || trip.days[0].id;
-      const day = trip.days.find(d => d.id === dayId);
-      const pool = JAPAN_AI_DB[city] || [];
-      let picks = mood === "all" ? pool : pool.filter(p => p.mood === mood);
-      if (picks.length === 0) picks = pool;
-
-      let added = 0;
-      const newStops = [];
-      picks.forEach((p, idx) => {
-        if (!trip.stops.some(s => s.name === p.name && s.dayId === day.id)) {
-          const st = {
-            id: "s" + Date.now() + idx, dayId: day.id, name: p.name, category: p.cat, icon: p.icon,
-            color: day.color, time: `${9 + idx * 2}:30`, lat: p.lat, lng: p.lng, description: p.desc,
-            photo: "", transportToNext: p.transport || "foot", transportNote: ""
-          };
-          trip.stops.push(st); newStops.push(st); added++;
-        }
-      });
-
-      day.collapsed = false;
-      activeMapDayId = day.id;
-      saveState(); renderAll(); fitMapToActiveDay();
-      newStops.forEach(s => enrichSingleStopFromWiki(s));
-      appendAILog(`<strong>TabiBot:</strong> Aggiunte <strong>${added} tappe</strong> per <strong>${city}</strong> nel giorno <em>${escapeHtml(day.title)}</em>!`);
-    }
-
-    function saveGeminiConfig() {
-      try {
-        localStorage.setItem("tablog_gemini_key", document.getElementById("geminiKeyInput").value.trim());
-        localStorage.setItem("tablog_gemini_model", document.getElementById("geminiModelInput").value.trim() || "gemini-2.5-flash");
-      } catch (e) {}
-    }
-
-    async function handleAIChat() {
-      const promptEl = document.getElementById("aiPrompt");
-      const text = promptEl.value.trim();
-      if (!text) return;
-      promptEl.value = "";
-      appendAILog(`<strong>Tu:</strong> ${escapeHtml(text)}`);
-
-      let apiKey = "", model = "gemini-2.5-flash";
-      try { apiKey = localStorage.getItem("tablog_gemini_key") || ""; model = localStorage.getItem("tablog_gemini_model") || "gemini-2.5-flash"; } catch (e) {}
-
-      if (apiKey) {
-        appendAILog(`<em>⏳ Chiedo a Gemini (${escapeHtml(model)})...</em>`);
-        try {
-          const sys = `Sei un esperto di viaggi in Giappone. Rispondi in italiano in modo conciso e utile. Se l'utente chiede luoghi specifici da aggiungere, includi alla fine un blocco JSON valido tra \`\`\`json e \`\`\` con un array di oggetti: [{"name":"...", "lat":35.68, "lng":139.76, "category":"Ristorante|Attrazione|Natura", "icon":"🍜", "description":"...", "transportToNext":"foot|metro|shinkansen|bus|car"}].`;
-          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-            body: JSON.stringify({ contents: [{ parts: [{ text: sys + "\n\nRichiesta: " + text }] }] })
-          });
-          const data = await resp.json();
-          const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || "Nessuna risposta ricevuta.";
-          const jsonMatch = reply.match(/```json\s*([\s\S]*?)```/);
-          let importBtn = "";
-          if (jsonMatch) {
-            window._lastAIStops = JSON.parse(jsonMatch[1]);
-            importBtn = `<br><button class="btn btn-sm btn-primary" style="margin-top:6px;" onclick="importGeminiStops()">➕ Importa ${window._lastAIStops.length} luoghi sulla mappa</button>`;
-          }
-          appendAILog(`<strong>Gemini ✨:</strong> ${escapeHtml(reply.replace(/```json[\s\S]*?```/, ""))}${importBtn}`);
-        } catch (err) { appendAILog(`<strong>Errore Gemini:</strong> Verifica la tua API key.`); }
-      } else {
-        const low = text.toLowerCase();
-        let answer = "Usa il generatore qui sopra per aggiungere subito tappe a Tokyo, Kyoto, Osaka, Nara o Hakone!";
-        if (low.includes("ramen") || low.includes("mangiare") || low.includes("cibo")) answer = "Prova <strong>Omoide Yokocho</strong> a Shinjuku, il <strong>Mercato Nishiki</strong> a Kyoto e <strong>Dotonbori</strong> a Osaka!";
-        else if (low.includes("treno") || low.includes("jr") || low.includes("shinkansen")) answer = "Usa una <strong>Suica/Pasmo</strong> per metro e bus, e valuta i biglietti singoli Shinkansen Tokyo–Kyoto.";
-        appendAILog(`<strong>TabiBot (Locale 0€):</strong> ${answer}<br><small style="color:var(--text-muted)">💡 Inserisci una chiave gratuita Gemini nelle impostazioni sotto per domande libere.</small>`);
-      }
-    }
-
-    function importGeminiStops() {
-      const list = window._lastAIStops || [];
-      const day = trip.days.find(d => d.id === activeMapDayId) || trip.days[0];
-      day.collapsed = false;
-      list.forEach((p, idx) => {
-        const st = {
-          id: "s" + Date.now() + idx, dayId: day.id, name: p.name, category: p.category || "Attrazione",
-          icon: p.icon || "📍", color: day.color, time: "", lat: Number(p.lat), lng: Number(p.lng),
-          description: p.description || "", photo: "", transportToNext: p.transportToNext || "foot", transportNote: ""
+        const adj = new Map();
+        const grid = new Map();
+        const gKey = (lat, lng) => `${Math.floor(lat * 200)},${Math.floor(lng * 200)}`;
+        const addEdge = (u, v, w, line = "", isHub = false) => {
+          if (!adj.has(u)) adj.set(u, []);
+          adj.get(u).push({ to: v, w, line, isHub });
         };
-        trip.stops.push(st);
-        enrichSingleStopFromWiki(st);
-      });
-      saveState(); renderAll(); fitMapToActiveDay();
-    }
 
-    function appendAILog(html) {
-      const log = document.getElementById("aiLog");
-      log.innerHTML += `<div class="ai-msg">${html}</div>`;
-      log.scrollTop = log.scrollHeight;
-    }
+        ways.forEach(wObj => {
+          const nds = wObj.nodes;
+          for (let i = 0; i < nds.length; i++) {
+            const a = nodeMap.get(nds[i]);
+            if (!a) continue;
+            const k = gKey(a.lat, a.lng);
+            if (!grid.has(k)) grid.set(k, new Set());
+            grid.get(k).add(a.id);
 
-    function switchTab(tabName) {
-      document.querySelectorAll(".nav-tab").forEach(t => t.classList.toggle("active", t.dataset.tab === tabName));
-      document.querySelectorAll(".tab-content").forEach(c => c.classList.toggle("active", c.id === "tab-" + tabName));
-      if (window.innerWidth <= 860) toggleMobileView(false);
-    }
-
-    function toggleMobileView(forceMap) {
-      const sb = document.getElementById("sidebar");
-      const btn = document.getElementById("mobileToggleBtn");
-      showingMobileMap = typeof forceMap === "boolean" ? forceMap : !showingMobileMap;
-      sb.classList.toggle("mobile-hidden", showingMobileMap);
-      btn.textContent = showingMobileMap ? "📋 Vedi Itinerario" : "🗺️ Vedi Mappa";
-      if (showingMobileMap && map) setTimeout(() => map.invalidateSize(), 150);
-    }
-
-    function openModal(id) { document.getElementById(id).classList.add("open"); }
-    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
-
-    function populateDaySelects() {
-      const opts = trip.days.map((d, i) => `<option value="${d.id}">Giorno ${i + 1}: ${escapeHtml(d.title.slice(0, 28))}</option>`).join("");
-      document.getElementById("stopDay").innerHTML = opts;
-      document.getElementById("aiTargetDay").innerHTML = opts;
-    }
-
-    function openNewStopModal(lat, lng, explicitDayId) {
-      populateDaySelects();
-      const day = trip.days.find(d => d.id === (explicitDayId || activeMapDayId)) || trip.days[0];
-      const center = map ? map.getCenter() : { lat: 35.68, lng: 139.76 };
-      document.getElementById("stopModalTitle").textContent = "📍 Nuovo Segnaposto";
-      document.getElementById("editStopId").value = "";
-      document.getElementById("stopName").value = "";
-      document.getElementById("stopDay").value = day.id;
-      document.getElementById("stopTime").value = "";
-      document.getElementById("stopCat").value = "Attrazione";
-      document.getElementById("stopColor").value = day.color;
-      document.getElementById("stopIcon").value = "⛩️";
-      document.getElementById("stopLat").value = (lat ?? center.lat).toFixed(5);
-      document.getElementById("stopLng").value = (lng ?? center.lng).toFixed(5);
-      document.getElementById("stopPhoto").value = "";
-      document.getElementById("stopDesc").value = "";
-      openModal("stopModal");
-    }
-
-    function openEditStopModal(stopId) {
-      if (map) map.closePopup();
-      populateDaySelects();
-      const s = trip.stops.find(x => x.id === stopId);
-      if (!s) return;
-      document.getElementById("stopModalTitle").textContent = "✏️ Modifica Segnaposto";
-      document.getElementById("editStopId").value = s.id;
-      document.getElementById("stopName").value = s.name;
-      document.getElementById("stopDay").value = s.dayId;
-      document.getElementById("stopTime").value = s.time || "";
-      document.getElementById("stopCat").value = s.category || "Attrazione";
-      document.getElementById("stopColor").value = s.color || "#e11d48";
-      document.getElementById("stopIcon").value = s.icon || "📍";
-      document.getElementById("stopLat").value = s.lat;
-      document.getElementById("stopLng").value = s.lng;
-      document.getElementById("stopPhoto").value = s.photo || "";
-      document.getElementById("stopDesc").value = s.description || "";
-      openModal("stopModal");
-    }
-
-    function pickEmoji(em) { document.getElementById("stopIcon").value = em; }
-
-    function saveStopFromModal() {
-      const id = document.getElementById("editStopId").value;
-      const name = document.getElementById("stopName").value.trim();
-      if (!name) return alert("Inserisci un nome per il luogo!");
-      const existing = id ? trip.stops.find(s => s.id === id) : null;
-      const dayId = document.getElementById("stopDay").value;
-
-      const payload = {
-        id: id || "s" + Date.now(), dayId, name,
-        time: document.getElementById("stopTime").value.trim(),
-        category: document.getElementById("stopCat").value,
-        color: document.getElementById("stopColor").value,
-        icon: document.getElementById("stopIcon").value || "📍",
-        lat: parseFloat(document.getElementById("stopLat").value) || 35.68,
-        lng: parseFloat(document.getElementById("stopLng").value) || 139.76,
-        photo: document.getElementById("stopPhoto").value.trim(),
-        description: document.getElementById("stopDesc").value.trim(),
-        transportToNext: (existing && existing.transportToNext) || "foot",
-        transportNote: (existing && existing.transportNote) || ""
-      };
-
-      if (id) { const idx = trip.stops.findIndex(s => s.id === id); if (idx !== -1) trip.stops[idx] = payload; }
-      else trip.stops.push(payload);
-
-      const day = trip.days.find(d => d.id === dayId);
-      if (day) day.collapsed = false;
-      activeMapDayId = dayId;
-      saveState(); closeModal("stopModal"); renderAll();
-      if (map) map.flyTo([payload.lat, payload.lng], 14);
-    }
-
-    function applySiteTheme(themeName, persist = true) {
-      document.documentElement.setAttribute("data-theme", themeName);
-      document.documentElement.style.removeProperty("--accent");
-      document.documentElement.style.removeProperty("--accent-hover");
-      document.querySelectorAll(".theme-card").forEach(c => c.classList.toggle("active", c.dataset.themePick === themeName));
-      if (persist) { trip.theme = themeName; saveState(); }
-    }
-
-    function applyCustomAccent(hex) {
-      document.documentElement.style.setProperty("--accent", hex);
-      document.documentElement.style.setProperty("--accent-hover", hex);
-    }
-
-    function applyCustomFont(fontVal) { document.documentElement.style.setProperty("--font-main", fontVal); }
-
-    function copyShareUrl() {
-      const url = location.origin + location.pathname + "#trip=" + encodeTripToB64(trip);
-      navigator.clipboard.writeText(url).then(() => {
-        document.getElementById("shareFeedback").textContent = "✅ Link copiato negli appunti!";
-      }).catch(() => prompt("Copia questo link:", url));
-    }
-
-    function exportTripJSON() {
-      const blob = new Blob([JSON.stringify(trip, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "viaggio-giappone.json";
-      a.click();
-    }
-
-    function importTripJSON(evt) {
-      const file = evt.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          if (parsed.days && parsed.stops) {
-            trip = normalizeTrip(parsed);
-            activeMapDayId = (trip.days[0] && trip.days[0].id) || null;
-            saveState(); renderAll(); fitMapToActiveDay(); closeModal("shareModal");
+            if (i < nds.length - 1) {
+              const b = nodeMap.get(nds[i + 1]);
+              if (b) {
+                const d = haversine(a, b);
+                addEdge(a.id, b.id, d, wObj.line, false);
+                addEdge(b.id, a.id, d, wObj.line, false);
+              }
+            }
           }
-        } catch { alert("File JSON non valido."); }
-      };
-      reader.readAsText(file);
-    }
+        });
 
-    function resetToDefaultTrip() {
-      if (!confirm("Ripristinare l'itinerario dimostrativo di 5 giorni in Giappone?")) return;
-      trip = JSON.parse(JSON.stringify(DEFAULT_TRIP));
-      activeMapDayId = trip.days[0].id;
-      history.replaceState(null, "", location.pathname);
-      saveState(); renderAll(); fitMapToActiveDay(); hydrateDefaultPhotos(); closeModal("shareModal");
-    }
+        const findNearbyGraphNodes = (pt, radiusM) => {
+          const cx = Math.floor(pt.lat * 200), cy = Math.floor(pt.lng * 200);
+          const found = [];
+          for (let dx = -1; dx <= 1; dx++) {
+            for (let dy = -1; dy <= 1; dy++) {
+              const cell = grid.get(`${cx + dx},${cy + dy}`);
+              if (!cell) continue;
+              cell.forEach(nid => {
+                const n = nodeMap.get(nid);
+                if (!n) return;
+                const d = haversine(pt, n);
+                if (d <= radiusM) found.push({ id: nid, d });
+              });
+            }
+          }
+          return found.sort((a, b) => a.d - b.d);
+        };
 
-    function escapeHtml(str) {
-      return String(str || "").replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-    }
-  </script>
-</body>
-</html>
-```
+        stations.forEach(st => {
+          nodeMap.set(st.id, { id: st.id, lat: st.lat, lng: st.lng, stationName: st.name });
+          const near = findNearbyGraphNodes(st, 220).slice(0, 8);
+          near.forEach(n => {
+            addEdge(st.id, n.id, n.d + 280, "", true);
+            addEdge(n.id, st.id, n.d + 280, "", true);
+          });
+        });
+
+        let startCands = findNearbyGraphNodes(stFrom, 250).slice(0, 4);
+        if (startCands.length === 0) startCands = findNearbyGraphNodes(stFrom, 550).slice(0, 4);
+
+        let goalCands = findNearbyGraphNodes(stTo, 250).slice(0, 4);
+        if (goalCands.length === 0) goalCands = findNearbyGraphNodes(stTo, 550).slice(0, 4);
+
